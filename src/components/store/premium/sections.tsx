@@ -57,7 +57,6 @@ export function Craft() {
 
 export function StoryPremium() {
   const { t } = useT();
-  const video = process.env.NEXT_PUBLIC_STORY_VIDEO_URL || "https://drive.google.com/file/d/1UzOE4u7pgT6oiFxC9E4PzkCIHSUBHGQW/preview";
   return (
     <section id="story" className="relative bg-night-2 text-parchment overflow-hidden scroll-mt-20">
       <div className="absolute inset-0 opacity-[.18] bg-[url('/textures/furrow.webp')] bg-cover bg-center" aria-hidden />
@@ -65,11 +64,7 @@ export function StoryPremium() {
       <div className="relative mx-auto max-w-7xl px-6 py-28 md:py-40 grid lg:grid-cols-[1.2fr_1fr] gap-16 lg:gap-24">
         <div>
           <Reveal>
-            <div className="flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/products/avishai.webp" alt={t.story.byline} className="w-16 h-16 rounded-full object-cover ring-1 ring-gold/50" />
-              <p className="text-gold-2/75 text-[15px]">{t.story.byline}</p>
-            </div>
+            <p className="text-gold-2/75 text-[15px]">{t.story.byline}</p>
             <h2 className="mt-4 font-display text-5xl md:text-7xl">{t.story.title}</h2>
           </Reveal>
           <Reveal delay={0.1} className="mt-10 space-y-6 text-[17px] leading-9 text-parchment/75 font-light max-w-[58ch]">
@@ -90,16 +85,12 @@ export function StoryPremium() {
         </div>
 
         <Reveal delay={0.2} className="lg:pt-24">
-          <div className="relative mx-auto max-w-[380px]">
+          <figure className="relative mx-auto max-w-[400px]">
             <div className="absolute -inset-3 border border-gold/30" aria-hidden />
-            <div className="relative aspect-[9/16] bg-black overflow-hidden">
-              {video ? (
-                <iframe src={video} title={t.story.videoTitle} allow="autoplay; encrypted-media" allowFullScreen className="absolute inset-0 w-full h-full" loading="lazy" />
-              ) : (
-                <div className="absolute inset-0 grid place-items-center text-parchment/40">{t.story.videoPlaceholder}</div>
-              )}
-            </div>
-          </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/products/avishai-portrait.webp" alt={t.story.byline} loading="lazy" className="relative w-full aspect-[3/4] object-cover grayscale-[15%] contrast-[1.05]" />
+            <figcaption className="mt-5 text-center text-[14px] text-parchment/55">{t.story.byline}</figcaption>
+          </figure>
         </Reveal>
       </div>
     </section>
@@ -131,6 +122,34 @@ export function FaqPremium({ settings }: { settings: Settings }) {
             );
           })}
         </div>
+      </div>
+    </section>
+  );
+}
+
+const VIDEO_URL = process.env.NEXT_PUBLIC_STORY_VIDEO_URL || "https://drive.google.com/file/d/1UzOE4u7pgT6oiFxC9E4PzkCIHSUBHGQW/preview";
+
+/** The showcase film, given the whole stage right before the collection. */
+export function VideoFeature() {
+  const { t } = useT();
+  return (
+    <section id="film" className="relative bg-night text-parchment py-24 md:py-36 overflow-hidden scroll-mt-20">
+      <div className="absolute inset-0 spotlight" aria-hidden />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <Reveal className="text-center">
+          <p className="text-gold-2/75 text-[15px]">{t.video.eyebrow}</p>
+          <h2 className="mt-4 font-display text-5xl md:text-7xl">{t.video.title}</h2>
+          <p className="mt-6 mx-auto max-w-[52ch] text-parchment/65 text-[17px] leading-8 font-light">{t.video.sub}</p>
+        </Reveal>
+        <Reveal delay={0.15} className="mt-14 md:mt-20">
+          <div className="relative mx-auto max-w-6xl">
+            <div className="absolute -inset-2 md:-inset-4 border border-gold/35" aria-hidden />
+            <div className="absolute -inset-10 md:-inset-20 -z-0 bg-[radial-gradient(ellipse_at_center,rgba(201,162,94,.18),transparent_65%)] blur-2xl" aria-hidden />
+            <div className="relative aspect-video bg-black shadow-[0_50px_120px_-30px_rgba(0,0,0,.9)]">
+              <iframe src={VIDEO_URL} title={t.story.videoTitle} allow="autoplay; encrypted-media; fullscreen" allowFullScreen className="absolute inset-0 w-full h-full" loading="lazy" />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

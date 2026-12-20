@@ -7,7 +7,7 @@ import { SandHero } from "@/components/store/premium/sand-hero";
 import { Soils } from "@/components/store/premium/soils";
 import { VerseReveal } from "@/components/store/premium/verse-reveal";
 import { Showcase } from "@/components/store/premium/showcase";
-import { CollectionIntro, Craft, FaqPremium, StoryPremium } from "@/components/store/premium/sections";
+import { CollectionIntro, Craft, FaqPremium, StoryPremium, VideoFeature } from "@/components/store/premium/sections";
 import { B2BPremium } from "@/components/store/premium/b2b";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ export default async function Home() {
           <SandHero />
           <Soils />
           <VerseReveal />
+          <VideoFeature />
           <section id="collection" className="relative bg-night scroll-mt-20">
             <CollectionIntro />
             {products.map((p, i) => <Showcase key={p.id} product={localizeProduct(p, locale)} index={i} />)}

@@ -23,6 +23,7 @@ const he = {
     ],
   },
   verse: { source: "ישעיהו נ״ד, ז׳", note: "הפסוק שליווה את היצירה הראשונה. מתוך אמונה שלמה שכל הטוב עוד לפנינו.", translation: "" },
+  video: { eyebrow: "מקרוב", title: "לראות את היצירות באור", sub: "החול, הזכוכית, הזהב ועבודת היד. כך היצירות נראות במציאות." },
   collection: {
     eyebrow: "קולקציית ההשקה",
     title: "ארבעה דגמים של זיכרון, געגוע ותקווה",
@@ -138,6 +139,7 @@ const en: Dict = {
     ],
   },
   verse: { source: "Isaiah 54:7", note: "The verse that accompanied the very first piece, with complete faith that the best is still ahead.", translation: "“For a small moment have I forsaken thee; but with great mercies will I gather thee.”" },
+  video: { eyebrow: "Up close", title: "See the pieces in the light", sub: "The sand, the glass, the gold and the handwork. This is how the pieces look in real life." },
   collection: {
     eyebrow: "The launch collection",
     title: "Four designs of memory, longing and hope",
