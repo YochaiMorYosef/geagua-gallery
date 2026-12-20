@@ -1,7 +1,7 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
 
-const GOLD = "#e6cc94";
+const GOLD = "currentColor";
 const draw = (delay = 0) => ({
   initial: { pathLength: 0, opacity: 0 },
   whileInView: { pathLength: 1, opacity: 1 },
@@ -68,7 +68,7 @@ export function IconPaper() {
           transition={{ duration: 4, times: [0, 0.75, 1], repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
         >
           <path d="M0 0l-3 -9 2 -1 3 9z" fill={GOLD} stroke="none" />
-          <circle r="1.6" fill="#fff6dc" stroke="none" opacity=".9" />
+          <circle r="1.6" fill="currentColor" stroke="none" opacity=".9" />
         </motion.g>
       )}
     </svg>

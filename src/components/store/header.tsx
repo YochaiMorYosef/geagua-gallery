@@ -53,7 +53,7 @@ export function Header({ announcement, solid = false }: { announcement: string; 
 
   return (
     <header className="sticky top-0 z-40 text-parchment">
-      <div className="bg-black/60 text-gold-2/90 text-center text-[12.5px] h-8 leading-8 px-4 truncate">{announcement}</div>
+      <div className="ann-bar bg-black/60 text-gold-2/90 text-center text-[12.5px] h-8 leading-8 px-4 truncate">{announcement}</div>
       <div className={`transition-[background,border-color,backdrop-filter] duration-500 border-b ${scrolled || solid ? "bg-night/95 backdrop-blur-md border-gold/15" : "bg-transparent border-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-18 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1">

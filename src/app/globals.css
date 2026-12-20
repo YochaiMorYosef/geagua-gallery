@@ -138,3 +138,64 @@ body {
 .tile-blue { background: #e7effc; color: #3a6fd8; }
 .tile-red { background: #fde7ea; color: #d23a4f; }
 .tile-gray { background: #eef1f4; color: #5b6676; }
+
+/* ---------- concepts (themes) ----------
+   Every storefront colour reads these variables, so a concept is just a remap.
+   gallery = default (dark museum) · light = ivory wall & bronze · stone = Jerusalem stone & tekhelet */
+@theme {
+  --color-alert: #e39a6d;
+  --color-alert-soft: #e9b37f;
+}
+
+[data-theme="light"] {
+  --color-night: #f8f3ea;
+  --color-night-2: #efe6d6;
+  --color-parchment: #2b1f17;
+  --color-gold: #a07832;
+  --color-gold-2: #84601f;
+  --color-alert: #a8441a;
+  --color-alert-soft: #a8541f;
+}
+[data-theme="stone"] {
+  --color-night: #ebe5d9;
+  --color-night-2: #e1d9c9;
+  --color-parchment: #1c2738;
+  --color-gold: #2f5d8a;
+  --color-gold-2: #24507c;
+  --color-alert: #a8441a;
+  --color-alert-soft: #9a4c16;
+  --font-display: "Frank Ruhl Libre", "David", serif;
+}
+
+[data-theme="light"] .gold-text {
+  background-image: linear-gradient(100deg, #6e4f1a 0%, #b08a45 38%, #8a6526 55%, #c29a52 72%, #6e4f1a 100%);
+}
+[data-theme="stone"] .gold-text {
+  background-image: linear-gradient(100deg, #1e4670 0%, #3f74a8 40%, #24507c 60%, #4a80b4 75%, #1e4670 100%);
+}
+[data-theme="stone"] .btn-gold { background: linear-gradient(180deg, #3a6c9c, #24507c); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 12px 28px -12px rgba(36,80,124,.75); }
+[data-theme="light"] .btn-gold { box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 12px 28px -12px rgba(132,96,31,.6); }
+
+[data-theme="light"] .spotlight, [data-theme="stone"] .spotlight {
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 42%, rgba(255,255,255,.7), rgba(255,255,255,.25) 45%, transparent 70%),
+    radial-gradient(ellipse 30% 8% at 50% 92%, rgba(60,40,20,.12), transparent 70%);
+}
+[data-theme="light"] .wall-noise::after { opacity: .06; mix-blend-mode: multiply; background-image: url("/textures/dust-sm.webp"); }
+[data-theme="stone"] .wall-noise::after { opacity: .12; mix-blend-mode: multiply; background-image: url("/textures/dust-sm.webp"); background-size: 360px; }
+[data-theme="light"] .vial, [data-theme="stone"] .vial {
+  background: linear-gradient(90deg, rgba(255,255,255,.65), rgba(255,255,255,.2) 30%, rgba(255,255,255,.1) 60%, rgba(255,255,255,.5));
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.95), inset 0 0 0 2.5px rgba(43,31,23,.18), 0 22px 40px -18px rgba(43,31,23,.45);
+}
+[data-theme="light"] .field-dark, [data-theme="stone"] .field-dark { background: rgba(255,255,255,.7); border-color: rgba(43,31,23,.18); }
+[data-theme="light"] .ann-bar { background: #2b1f17; color: #e6cc94; }
+[data-theme="stone"] .ann-bar { background: #24507c; color: #fff; }
+[data-theme="light"] .site-footer { background: #2b1f17; color: rgba(239,230,212,.6); }
+[data-theme="stone"] .site-footer { background: #1c2738; color: rgba(255,255,255,.6); }
+[data-theme="light"] .site-footer .gold-text { background-image: linear-gradient(100deg,#c9a25e,#f0d9a2,#c9a25e); }
+[data-theme="stone"] .site-footer .gold-text { background-image: linear-gradient(100deg,#9cc0e4,#e6f0fa,#9cc0e4); }
+[data-theme="light"] .site-footer a:hover, [data-theme="stone"] .site-footer a:hover { color: #fff; }
+
+.art-shadow { filter: drop-shadow(0 40px 50px rgba(0,0,0,.75)); }
+[data-theme="light"] .art-shadow, [data-theme="stone"] .art-shadow { filter: drop-shadow(0 28px 36px rgba(60,40,20,.35)); }
+[data-theme="light"] .floor-shadow, [data-theme="stone"] .floor-shadow { background: rgba(60,40,20,.25); }

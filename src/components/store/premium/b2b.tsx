@@ -36,7 +36,7 @@ export function B2BPremium() {
     <label className="block">
       <span className="block text-[13.5px] mb-2 text-parchment/60">{label}</span>
       <input name={name} className="field-dark" aria-invalid={!!errors[name]} {...props} />
-      {errors[name] && <span className="block mt-1 text-[13px] text-[#e39a6d]">{errors[name]}</span>}
+      {errors[name] && <span className="block mt-1 text-[13px] text-alert">{errors[name]}</span>}
     </label>
   );
 
@@ -93,7 +93,7 @@ export function B2BPremium() {
                 </label>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
                 <button disabled={state === "sending"} className="btn-gold w-full h-13 rounded-sm font-medium text-[16px]">{state === "sending" ? t.b2b.sending : t.b2b.send}</button>
-                {state === "error" && Object.keys(errors).length === 0 && <p className="text-[#e39a6d] text-[14px]">{t.b2b.fail}</p>}
+                {state === "error" && Object.keys(errors).length === 0 && <p className="text-alert text-[14px]">{t.b2b.fail}</p>}
               </form>
             )}
           </div>

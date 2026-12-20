@@ -32,6 +32,5 @@ export function VerseReveal() {
 
 function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<number> }) {
   const opacity = useTransform(p, [i / n, (i + 1) / n], [0.14, 1]);
-  const color = useTransform(p, [i / n, (i + 1) / n], ["#efe6d4", i >= n - 3 ? "#e6cc94" : "#efe6d4"]);
-  return <motion.span aria-hidden style={{ opacity, color }}>{w} </motion.span>;
+  return <motion.span aria-hidden style={{ opacity }} className={i >= n - 3 ? "text-gold-2" : "text-parchment"}>{w} </motion.span>;
 }

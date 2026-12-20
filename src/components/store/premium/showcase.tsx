@@ -57,7 +57,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
             onPointerLeave={() => { mx.set(0); my.set(0); }}
           >
             <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className="relative [transform-style:preserve-3d] cursor-zoom-in" onClick={() => p.imageUrl && setZoom(true)}>
-              <Artwork product={p} className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,.75)]" />
+              <Artwork product={p} className="w-full art-shadow" />
               {!reduce && (
                 <motion.div
                   aria-hidden
@@ -66,7 +66,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
                 />
               )}
             </motion.div>
-            <div className="mx-auto mt-6 h-5 w-3/4 rounded-[50%] bg-black/70 blur-xl" aria-hidden />
+            <div className="floor-shadow mx-auto mt-6 h-5 w-3/4 rounded-[50%] bg-black/70 blur-xl" aria-hidden />
           </div>
         </motion.div>
 
@@ -143,11 +143,11 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
 
 function Stock({ available }: { available: number }) {
   const { t } = useT();
-  if (available <= 0) return <span className="text-[14px] text-[#e39a6d] pb-1">{t.product.stockOut}</span>;
+  if (available <= 0) return <span className="text-[14px] text-alert pb-1">{t.product.stockOut}</span>;
   if (available <= 5)
     return (
-      <span className="inline-flex items-center gap-2 text-[14px] text-[#e9b37f] pb-1">
-        <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-[#e9b37f] animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-[#e9b37f]" /></span>
+      <span className="inline-flex items-center gap-2 text-[14px] text-alert-soft pb-1">
+        <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-alert-soft animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-alert-soft" /></span>
         {available === 1 ? t.product.stockOne : t.product.stockFew(available)}
       </span>
     );

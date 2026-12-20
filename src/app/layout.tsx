@@ -6,7 +6,7 @@ import "@fontsource-variable/heebo";
 import "@fontsource/bellefair/400.css";
 import "@fontsource-variable/rubik";
 import "./globals.css";
-import { getLocale } from "@/lib/i18n/server";
+import { getConcept, getLocale } from "@/lib/i18n/server";
 import { dirOf } from "@/lib/i18n/dict";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,9 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#120d09" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const l = await getLocale();
+  const [l, concept] = await Promise.all([getLocale(), getConcept()]);
   return (
-    <html lang={l} dir={dirOf(l)}>
+    <html lang={l} dir={dirOf(l)} data-theme={concept}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

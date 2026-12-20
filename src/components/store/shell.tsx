@@ -4,9 +4,11 @@ import { localizeProduct } from "@/lib/i18n/products";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { CatalogProvider } from "./catalog-context";
 import { Header } from "./header";
+import { ConceptSwitch } from "./concept-switch";
+import type { Concept } from "@/lib/theme";
 import { CartDrawer, MobileCartBar } from "./cart-drawer";
 
-export function StoreShell({ products, settings, locale, children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; children: React.ReactNode; minimal?: boolean }) {
+export function StoreShell({ products, settings, locale, concept = "gallery", children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; concept?: Concept; children: React.ReactNode; minimal?: boolean }) {
   const settingsL = locale === "en" ? { ...settings, announcement: "First numbered edition • Pre-order now", pickupLabel: "Self pickup from Moshav Shuva (by appointment)" } : settings;
   return (
     <LocaleProvider locale={locale}>
@@ -15,6 +17,7 @@ export function StoreShell({ products, settings, locale, children, minimal = fal
         {children}
         <CartDrawer />
         {!minimal && <MobileCartBar />}
+        {!minimal && <ConceptSwitch current={concept} />}
       </CatalogProvider>
     </LocaleProvider>
   );

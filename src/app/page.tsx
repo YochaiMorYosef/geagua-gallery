@@ -1,5 +1,5 @@
 import { repo } from "@/lib/db";
-import { getLocale } from "@/lib/i18n/server";
+import { getConcept, getLocale } from "@/lib/i18n/server";
 import { localizeProduct } from "@/lib/i18n/products";
 import { StoreShell } from "@/components/store/shell";
 import { Footer, WhatsAppFab } from "@/components/store/sections";
@@ -14,10 +14,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const r = repo();
-  const [products, settings, locale] = await Promise.all([r.listProducts(), r.getSettings(), getLocale()]);
+  const [products, settings, locale, concept] = await Promise.all([r.listProducts(), r.getSettings(), getLocale(), getConcept()]);
   return (
     <div className="bg-night">
-      <StoreShell products={products} settings={settings} locale={locale}>
+      <StoreShell products={products} settings={settings} locale={locale} concept={concept}>
         <main>
           <SandHero />
           <Soils />

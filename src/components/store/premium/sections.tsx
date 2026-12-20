@@ -54,7 +54,7 @@ export function Craft() {
                     <span className="w-14 h-14 rounded-full grid place-items-center bg-night ring-1 ring-gold/60 shadow-[0_0_24px_-6px_rgba(201,162,94,.6)] font-display text-3xl gold-text tabular-nums">{i + 1}</span>
                   </div>
                   <div className="min-w-0 md:mt-8">
-                    <div className="w-20 h-20 md:w-24 md:h-24 -ms-1 mb-4"><Icon /></div>
+                    <div className="w-20 h-20 md:w-24 md:h-24 -ms-1 mb-4 text-gold-2"><Icon /></div>
                     <h3 className="font-serif text-2xl">{c.t}</h3>
                     <p className="mt-2.5 text-parchment/60 leading-7 font-light max-w-[36ch]">{c.d}</p>
                   </div>
@@ -184,7 +184,7 @@ export function VideoFeature() {
           </Reveal>
           <div className="relative mt-12 mx-auto max-w-6xl">
             <div className="absolute -inset-2 md:-inset-4 border border-gold/35" aria-hidden />
-            <div className="relative aspect-video bg-black">
+            <div className="relative aspect-video bg-black shadow-[0_40px_80px_-30px_rgba(0,0,0,.5)]">
               <iframe src={DRIVE_PREVIEW} title={t.story.videoTitle} allow="autoplay; encrypted-media; fullscreen" allowFullScreen className="absolute inset-0 w-full h-full" loading="lazy" />
             </div>
           </div>
