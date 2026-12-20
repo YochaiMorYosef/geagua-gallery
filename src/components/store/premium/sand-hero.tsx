@@ -2,6 +2,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n/client";
+import { useMedia } from "../use-media";
 
 /**
  * Opening scene: a thin stream of real-coloured sand falls into a glass vial that slowly fills,
@@ -12,6 +13,7 @@ export function SandHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
   const { t, locale } = useT();
+  const desktop = useMedia("(min-width: 768px)");
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const textY = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -67,7 +69,7 @@ export function SandHero() {
       <div className="absolute inset-0 wall-noise" aria-hidden />
 
       <div className="relative mx-auto max-w-7xl px-6 min-h-[calc(100svh-104px)] grid md:grid-cols-[1.15fr_1fr] items-center gap-6 md:gap-0">
-        <motion.div style={reduce ? undefined : { y: textY, opacity: fade }} className="relative z-10 order-2 md:order-1 pb-16 md:pb-0">
+        <motion.div style={reduce || !desktop ? undefined : { y: textY, opacity: fade }} className="relative z-10 order-2 md:order-1 pb-16 md:pb-0">
           <motion.p
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1 }}
             className="text-gold-2/80 text-[15px] tracking-wide"
@@ -100,7 +102,7 @@ export function SandHero() {
         </motion.div>
 
         {/* The vial */}
-        <motion.div style={reduce ? undefined : { scale: vialScale }} className="relative order-1 md:order-2 h-[52svh] md:h-[80svh] flex justify-center">
+        <motion.div style={reduce || !desktop ? undefined : { scale: vialScale }} className="relative order-1 md:order-2 h-[52svh] md:h-[80svh] flex justify-center">
           <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" aria-hidden />
           <div className="relative self-end mb-[6svh] md:mb-[10svh] flex flex-col items-center" aria-hidden>
             <div className="cork w-16 md:w-20 h-8 md:h-10 -mb-1 relative z-10" />
@@ -118,7 +120,7 @@ export function SandHero() {
         </motion.div>
       </div>
 
-      <div className="absolute bottom-6 inset-x-0 flex justify-center" aria-hidden>
+      <div className="hidden md:flex absolute bottom-6 inset-x-0 justify-center" aria-hidden>
         <div className="w-6 h-10 rounded-full border border-gold/50 flex justify-center pt-2">
           <span className="w-1 h-2 rounded-full bg-gold animate-[scroll-cue_1.8s_ease-in-out_infinite]" />
         </div>

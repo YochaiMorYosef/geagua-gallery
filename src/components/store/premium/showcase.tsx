@@ -45,8 +45,8 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
           className={`relative flex justify-center ${flip ? "md:order-2" : ""}`}
           initial={reduce ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-15% 0px" }}
-          transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
+          viewport={{ once: true, amount: 0.01 }}
+          transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <div className="absolute -inset-10 spotlight" aria-hidden />
           <div
@@ -71,8 +71,8 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-15% 0px" }}
-          transition={{ duration: 1, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+          viewport={{ once: true, amount: 0.01 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <p className="text-gold-2/70 text-[14px]">{t.product.model}</p>
           <h3 className={`font-display leading-none text-parchment ${locale === "en" ? "text-[2.8rem] md:text-[3.8rem]" : "text-[3.6rem] md:text-[5rem]"}`}>{p.name}</h3>

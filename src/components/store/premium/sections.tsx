@@ -1,7 +1,7 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
 
@@ -10,7 +10,7 @@ const ease = [0.2, 0.8, 0.2, 1] as const;
 function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-12% 0px" }} transition={{ duration: 1, delay, ease }}>
+    <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.01 }} transition={{ duration: 0.7, delay: Math.min(delay, 0.15), ease }}>
       {children}
     </motion.div>
   );
@@ -127,29 +127,93 @@ export function FaqPremium({ settings }: { settings: Settings }) {
   );
 }
 
-const VIDEO_URL = process.env.NEXT_PUBLIC_STORY_VIDEO_URL || "https://drive.google.com/file/d/1UzOE4u7pgT6oiFxC9E4PzkCIHSUBHGQW/preview";
+/**
+ * TV-style showcase film: full-bleed, autoplays muted in a loop (browser autoplay rules require muted),
+ * with a sound toggle. Lighter file on small screens. Pauses when off-screen to save battery.
+ */
+/** Flip to true once /public/media/film-*.mp4 and film-poster.webp are in place. Until then the Drive player is shown. */
+const FILM_READY = false;
+const DRIVE_PREVIEW = "https://drive.google.com/file/d/1UzOE4u7pgT6oiFxC9E4PzkCIHSUBHGQW/preview";
 
-/** The showcase film, given the whole stage right before the collection. */
 export function VideoFeature() {
-  const { t } = useT();
-  return (
-    <section id="film" className="relative bg-night text-parchment py-24 md:py-36 overflow-hidden scroll-mt-20">
-      <div className="absolute inset-0 spotlight" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal className="text-center">
-          <p className="text-gold-2/75 text-[15px]">{t.video.eyebrow}</p>
-          <h2 className="mt-4 font-display text-5xl md:text-7xl">{t.video.title}</h2>
-          <p className="mt-6 mx-auto max-w-[52ch] text-parchment/65 text-[17px] leading-8 font-light">{t.video.sub}</p>
-        </Reveal>
-        <Reveal delay={0.15} className="mt-14 md:mt-20">
-          <div className="relative mx-auto max-w-6xl">
+  const { t, locale } = useT();
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !reduce) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.2 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [reduce]);
+
+  const toggleSound = () => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+    if (!v.muted) v.play().catch(() => {});
+  };
+
+  if (!FILM_READY)
+    return (
+      <section id="film" className="relative bg-night text-parchment py-20 md:py-32 overflow-hidden scroll-mt-20">
+        <div className="absolute inset-0 spotlight" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal className="text-center">
+            <p className="text-gold-2/75 text-[15px]">{t.video.eyebrow}</p>
+            <h2 className="mt-4 font-display text-5xl md:text-7xl">{t.video.title}</h2>
+          </Reveal>
+          <div className="relative mt-12 mx-auto max-w-6xl">
             <div className="absolute -inset-2 md:-inset-4 border border-gold/35" aria-hidden />
-            <div className="absolute -inset-10 md:-inset-20 -z-0 bg-[radial-gradient(ellipse_at_center,rgba(201,162,94,.18),transparent_65%)] blur-2xl" aria-hidden />
-            <div className="relative aspect-video bg-black shadow-[0_50px_120px_-30px_rgba(0,0,0,.9)]">
-              <iframe src={VIDEO_URL} title={t.story.videoTitle} allow="autoplay; encrypted-media; fullscreen" allowFullScreen className="absolute inset-0 w-full h-full" loading="lazy" />
+            <div className="relative aspect-video bg-black">
+              <iframe src={DRIVE_PREVIEW} title={t.story.videoTitle} allow="autoplay; encrypted-media; fullscreen" allowFullScreen className="absolute inset-0 w-full h-full" loading="lazy" />
             </div>
           </div>
-        </Reveal>
+        </div>
+      </section>
+    );
+
+  return (
+    <section id="film" className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
+      <div className="relative h-[78svh] md:h-[100svh] w-full">
+        <video
+          ref={ref}
+          className="absolute inset-0 w-full h-full object-cover"
+          autoPlay={!reduce}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/media/film-poster.webp"
+        >
+          <source src="/media/film-720.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/media/film-1080.mp4" type="video/mp4" />
+        </video>
+        {/* cinematic vignette + fade into the page */}
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,.55))]" aria-hidden />
+        <div className="absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-night to-transparent" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-56 pointer-events-none bg-gradient-to-t from-night via-night/60 to-transparent" aria-hidden />
+
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-6 pb-10 md:pb-16 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-gold-2/80 text-[14px]">{t.video.eyebrow}</p>
+            <h2 className="mt-2 font-display text-4xl md:text-6xl drop-shadow-[0_2px_20px_rgba(0,0,0,.6)]">{t.video.title}</h2>
+          </div>
+          <button
+            onClick={toggleSound}
+            aria-pressed={!muted}
+            className="btn-ghost inline-flex items-center gap-2 h-11 rounded-full px-5 text-[14px] bg-black/30 backdrop-blur"
+          >
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            {muted ? (locale === "en" ? "Sound on" : "הפעלת קול") : (locale === "en" ? "Mute" : "השתקה")}
+          </button>
+        </div>
       </div>
     </section>
   );
