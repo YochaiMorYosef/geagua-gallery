@@ -1,6 +1,7 @@
 "use client";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { Minus, Plus } from "lucide-react";
+import { Expand, Minus, Plus } from "lucide-react";
+import { Lightbox } from "../lightbox";
 import { useState } from "react";
 import { money } from "@/lib/format";
 import type { LocalizedProduct } from "@/lib/i18n/products";
@@ -17,6 +18,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
   const add = useCart((s) => s.add);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const reduce = useReducedMotion();
   const available = stock[p.id] ?? p.stock;
   const inCart = lines.find((l) => l.productId === p.id)?.quantity ?? 0;
@@ -39,10 +41,10 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
   };
 
   return (
-    <article id={`p-${p.id}`} className="relative scroll-mt-24 py-20 md:py-32 overflow-x-clip">
+    <article id={`p-${p.id}`} className="relative scroll-mt-24 py-14 md:py-32 overflow-x-clip border-t border-gold/10 md:border-t-0 first-of-type:border-t-0">
       <div className={`mx-auto max-w-7xl px-6 grid md:grid-cols-2 gap-12 md:gap-20 items-center`}>
         <motion.div
-          className={`relative flex justify-center ${flip ? "md:order-2" : ""}`}
+          className={`relative hidden md:flex justify-center ${flip ? "md:order-2" : ""}`}
           initial={reduce ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.01 }}
@@ -54,7 +56,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
             onPointerMove={onMove}
             onPointerLeave={() => { mx.set(0); my.set(0); }}
           >
-            <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className="relative [transform-style:preserve-3d]">
+            <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className="relative [transform-style:preserve-3d] cursor-zoom-in" onClick={() => p.imageUrl && setZoom(true)}>
               <Artwork product={p} className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,.75)]" />
               {!reduce && (
                 <motion.div
@@ -74,9 +76,25 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
           viewport={{ once: true, amount: 0.01 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <p className="text-gold-2/70 text-[14px]">{t.product.model}</p>
-          <h3 className={`font-display leading-none text-parchment ${locale === "en" ? "text-[2.8rem] md:text-[3.8rem]" : "text-[3.6rem] md:text-[5rem]"}`}>{p.name}</h3>
-          <div className="hairline w-32 my-8" />
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => setZoom(true)}
+              className="md:hidden relative shrink-0 w-28 group"
+              aria-label={locale === "en" ? `Enlarge photo of ${p.name}` : `הגדלת התמונה של ${p.name}`}
+            >
+              <Artwork product={p} className="w-full drop-shadow-[0_14px_20px_rgba(0,0,0,.7)]" />
+              <span className="absolute -bottom-2 -end-2 w-8 h-8 rounded-full bg-night/90 ring-1 ring-gold/50 grid place-items-center text-gold-2">
+                <Expand size={14} />
+              </span>
+            </button>
+            <div className="min-w-0">
+              <p className="text-gold-2/70 text-[14px]">{t.product.model}</p>
+              <h3 className={`font-display leading-none text-parchment ${locale === "en" ? "text-[2.3rem] md:text-[3.8rem]" : "text-[3rem] md:text-[5rem]"}`}>{p.name}</h3>
+              <div className="md:hidden mt-3 text-[1.6rem] font-light tabular-nums text-parchment/90 leading-none">{money(p.price, locale)}</div>
+            </div>
+          </div>
+          <div className="hairline w-32 my-7 md:my-8" />
           <blockquote dir="rtl" lang="he" className="font-serif text-[1.7rem] md:text-[2.1rem] leading-[1.55] text-gold-2 max-w-[24ch] ltr:text-left ltr:ml-0">״{p.verse}״</blockquote>
           {p.verseTranslation && <p className="mt-3 font-serif italic text-lg text-parchment/75 max-w-[36ch]">{p.verseTranslation}</p>}
           <cite className="block mt-3 not-italic text-[14px] text-parchment/50">{p.verseSource}</cite>
@@ -118,6 +136,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
           </div>
         </motion.div>
       </div>
+      <Lightbox src={p.imageUrl} alt={p.name} open={zoom} onClose={() => setZoom(false)} />
     </article>
   );
 }
