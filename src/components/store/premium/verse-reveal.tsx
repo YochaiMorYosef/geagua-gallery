@@ -1,6 +1,7 @@
 "use client";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
+import { useT } from "@/lib/i18n/client";
 
 const VERSE = "בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַחֲמִים גְּדֹלִים אֲקַבְּצֵךְ";
 
@@ -8,6 +9,7 @@ const VERSE = "בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַ
 export function VerseReveal() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const { t } = useT();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
   const words = VERSE.split(" ");
   return (
@@ -15,12 +17,13 @@ export function VerseReveal() {
       <div className="absolute inset-0 spotlight opacity-70" aria-hidden />
       <div className="relative mx-auto max-w-5xl px-6 text-center">
         <div className="hairline w-40 mx-auto mb-14" />
-        <p className="font-serif text-[2.4rem] leading-[1.5] md:text-[4.2rem] md:leading-[1.45]" aria-label={VERSE}>
+        <p dir="rtl" lang="he" className="font-serif text-[2.4rem] leading-[1.5] md:text-[4.2rem] md:leading-[1.45]" aria-label={VERSE}>
           {words.map((w, i) => (reduce ? <span key={i}>{w} </span> : <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} />))}
         </p>
-        <p className="mt-10 text-gold-2/80 text-[15px]">ישעיהו נ״ד, ז׳</p>
+        {t.verse.translation && <p className="mt-8 font-serif italic text-xl md:text-2xl text-parchment/80">{t.verse.translation}</p>}
+        <p className="mt-8 text-gold-2/80 text-[15px]">{t.verse.source}</p>
         <p className="mt-10 mx-auto max-w-[52ch] text-parchment/65 leading-8 font-light">
-          הפסוק שליווה את היצירה הראשונה. מתוך אמונה שלמה שכל הטוב עוד לפנינו.
+          {t.verse.note}
         </p>
       </div>
     </section>

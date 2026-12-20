@@ -1,15 +1,21 @@
 import type { Product, Settings } from "@/lib/types";
+import type { Locale } from "@/lib/i18n/dict";
+import { localizeProduct } from "@/lib/i18n/products";
+import { LocaleProvider } from "@/lib/i18n/client";
 import { CatalogProvider } from "./catalog-context";
 import { Header } from "./header";
 import { CartDrawer, MobileCartBar } from "./cart-drawer";
 
-export function StoreShell({ products, settings, children, minimal = false }: { products: Product[]; settings: Settings; children: React.ReactNode; minimal?: boolean }) {
+export function StoreShell({ products, settings, locale, children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; children: React.ReactNode; minimal?: boolean }) {
+  const settingsL = locale === "en" ? { ...settings, announcement: "First numbered edition • Pre-order now", pickupLabel: "Self pickup from Moshav Shuva (by appointment)" } : settings;
   return (
-    <CatalogProvider products={products} settings={settings}>
-      <Header announcement={settings.announcement} solid={minimal} />
-      {children}
-      <CartDrawer />
-      {!minimal && <MobileCartBar />}
-    </CatalogProvider>
+    <LocaleProvider locale={locale}>
+      <CatalogProvider products={products.map((p) => localizeProduct(p, locale))} settings={settingsL}>
+        <Header announcement={settingsL.announcement} solid={minimal} />
+        {children}
+        <CartDrawer />
+        {!minimal && <MobileCartBar />}
+      </CatalogProvider>
+    </LocaleProvider>
   );
 }

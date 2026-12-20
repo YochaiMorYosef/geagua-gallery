@@ -3,13 +3,15 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { money } from "@/lib/format";
-import type { Product } from "@/lib/types";
+import type { LocalizedProduct } from "@/lib/i18n/products";
+import { useT } from "@/lib/i18n/client";
 import { Artwork } from "../artwork";
 import { useCart } from "../cart-store";
 import { useCatalog } from "../catalog-context";
 
 /** One artwork per "wall": spotlight, gentle 3D tilt that follows the pointer, details beside it. */
-export function Showcase({ product: p, index }: { product: Product; index: number }) {
+export function Showcase({ product: p, index }: { product: LocalizedProduct; index: number }) {
+  const { t, locale } = useT();
   const { stock } = useCatalog();
   const lines = useCart((s) => s.lines);
   const add = useCart((s) => s.add);
@@ -72,33 +74,34 @@ export function Showcase({ product: p, index }: { product: Product; index: numbe
           viewport={{ once: true, margin: "-15% 0px" }}
           transition={{ duration: 1, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <p className="text-gold-2/70 text-[14px]">דגם</p>
-          <h3 className="font-display text-[3.6rem] md:text-[5rem] leading-none text-parchment">{p.name}</h3>
-          <div className="hairline w-32 my-8 !bg-gradient-to-l from-transparent via-gold/70 to-gold/70" />
-          <blockquote className="font-serif text-[1.7rem] md:text-[2.1rem] leading-[1.55] text-gold-2 max-w-[24ch]">״{p.verse}״</blockquote>
+          <p className="text-gold-2/70 text-[14px]">{t.product.model}</p>
+          <h3 className={`font-display leading-none text-parchment ${locale === "en" ? "text-[2.8rem] md:text-[3.8rem]" : "text-[3.6rem] md:text-[5rem]"}`}>{p.name}</h3>
+          <div className="hairline w-32 my-8" />
+          <blockquote dir="rtl" lang="he" className="font-serif text-[1.7rem] md:text-[2.1rem] leading-[1.55] text-gold-2 max-w-[24ch] ltr:text-left ltr:ml-0">״{p.verse}״</blockquote>
+          {p.verseTranslation && <p className="mt-3 font-serif italic text-lg text-parchment/75 max-w-[36ch]">{p.verseTranslation}</p>}
           <cite className="block mt-3 not-italic text-[14px] text-parchment/50">{p.verseSource}</cite>
 
           <p className="mt-8 text-[16px] leading-8 text-parchment/70 font-light max-w-[50ch]">{p.description}</p>
 
           <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-parchment/10 py-5 text-[14px] max-w-md">
-            <div><dt className="text-parchment/45">מידות</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.dimensions}</dd></div>
-            <div><dt className="text-parchment/45">עומק</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.depth}</dd></div>
-            <div><dt className="text-parchment/45">חול מ</dt><dd className="mt-1 text-parchment/90">{p.sandOrigins.join(", ")}</dd></div>
+            <div><dt className="text-parchment/45">{t.product.size}</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.dimensions}</dd></div>
+            <div><dt className="text-parchment/45">{t.product.depth}</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.depth}</dd></div>
+            <div><dt className="text-parchment/45">{t.product.sandFrom}</dt><dd className="mt-1 text-parchment/90">{p.sandOrigins.join(", ")}</dd></div>
           </dl>
 
           <div className="mt-8 flex items-end gap-6">
             <div>
-              <div className="text-[2.4rem] font-light tabular-nums text-parchment leading-none">{money(p.price)}</div>
-              <div className="mt-1.5 text-[12.5px] text-parchment/45">כולל מע״מ</div>
+              <div className="text-[2.4rem] font-light tabular-nums text-parchment leading-none">{money(p.price, locale)}</div>
+              <div className="mt-1.5 text-[12.5px] text-parchment/45">{t.product.vat}</div>
             </div>
             <Stock available={available} />
           </div>
 
           <div className="mt-8 flex items-center gap-3 max-w-md">
             <div className="inline-flex items-center h-13 rounded-sm border border-parchment/20 text-parchment">
-              <button aria-label="הוספת יחידה" className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={soldOut || qty >= canAdd} onClick={() => setQty((q) => q + 1)}><Plus size={16} /></button>
+              <button aria-label={t.product.inc} className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={soldOut || qty >= canAdd} onClick={() => setQty((q) => q + 1)}><Plus size={16} /></button>
               <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
-              <button aria-label="הפחתת יחידה" className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}><Minus size={16} /></button>
+              <button aria-label={t.product.dec} className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}><Minus size={16} /></button>
             </div>
             <button
               disabled={soldOut || canAdd <= 0}
@@ -110,7 +113,7 @@ export function Showcase({ product: p, index }: { product: Product; index: numbe
               }}
               className="btn-gold h-13 flex-1 rounded-sm font-medium text-[16px]"
             >
-              {soldOut ? "אזל מהמהדורה" : canAdd <= 0 ? "כל המלאי כבר בסל" : added ? "נוסף לסל ✓" : "הוספה לסל"}
+              {soldOut ? t.product.soldOut : canAdd <= 0 ? t.product.allInCart : added ? t.product.added : t.product.add}
             </button>
           </div>
         </motion.div>
@@ -120,13 +123,14 @@ export function Showcase({ product: p, index }: { product: Product; index: numbe
 }
 
 function Stock({ available }: { available: number }) {
-  if (available <= 0) return <span className="text-[14px] text-[#e39a6d] pb-1">אזל מהמהדורה הנוכחית</span>;
+  const { t } = useT();
+  if (available <= 0) return <span className="text-[14px] text-[#e39a6d] pb-1">{t.product.stockOut}</span>;
   if (available <= 5)
     return (
       <span className="inline-flex items-center gap-2 text-[14px] text-[#e9b37f] pb-1">
         <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-[#e9b37f] animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-[#e9b37f]" /></span>
-        {available === 1 ? "נותרה יחידה אחרונה" : `נותרו ${available} יחידות בלבד`}
+        {available === 1 ? t.product.stockOne : t.product.stockFew(available)}
       </span>
     );
-  return <span className="inline-flex items-center gap-2 text-[14px] text-parchment/55 pb-1"><span className="w-1.5 h-1.5 rounded-full bg-gold" />זמין להזמנה מוקדמת</span>;
+  return <span className="inline-flex items-center gap-2 text-[14px] text-parchment/55 pb-1"><span className="w-1.5 h-1.5 rounded-full bg-gold" />{t.product.stockOk}</span>;
 }

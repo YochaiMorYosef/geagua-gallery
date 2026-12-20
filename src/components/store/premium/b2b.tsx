@@ -1,10 +1,21 @@
 "use client";
 import { useState } from "react";
+import { useCatalog } from "../catalog-context";
+import { useT } from "@/lib/i18n/client";
 import { Reveal } from "./sections";
 
-const MODELS = ["רחמים", "מקדש", "הלב", "התקווה", "משולב"];
+// API values stay Hebrew; labels follow the active language.
+const MODEL_IDS: { value: string; id?: string }[] = [
+  { value: "רחמים", id: "rachamim" },
+  { value: "מקדש", id: "mikdash" },
+  { value: "הלב", id: "halev" },
+  { value: "התקווה", id: "hatikva" },
+  { value: "משולב" },
+];
 
 export function B2BPremium() {
+  const { t } = useT();
+  const { products } = useCatalog();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -15,7 +26,9 @@ export function B2BPremium() {
     const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
     if (res.ok) return setState("sent");
     const j = await res.json().catch(() => ({}));
-    setErrors(j.fieldErrors ?? {});
+    const fe: Record<string, string> = {};
+    for (const k of Object.keys(j.fieldErrors ?? {})) fe[k] = t.b2b.errors[k] ?? j.fieldErrors[k];
+    setErrors(fe);
     setState("error");
   }
 
@@ -32,21 +45,15 @@ export function B2BPremium() {
       <div className="absolute inset-0 spotlight opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-6 py-28 md:py-40 grid lg:grid-cols-[1fr_1.05fr] gap-16 lg:gap-24">
         <Reveal>
-          <p className="text-gold-2/75 text-[15px]">ליחידות, רשויות וארגונים</p>
-          <h2 className="mt-4 font-display text-5xl md:text-7xl leading-[1.05]">תשורת הוקרה שמדברת ערכים</h2>
-          <p className="mt-8 text-[17px] leading-9 text-parchment/70 font-light max-w-[46ch]">
-            ליחידות צבאיות, מפקדים, רשויות מקומיות, משרדי ממשלה, ארגונים ומשלחות מחו״ל שמחפשים מתנה מכובדת ומרגשת, שמדברת בשפה של שליחות ותקווה.
-          </p>
+          <p className="text-gold-2/75 text-[15px]">{t.b2b.eyebrow}</p>
+          <h2 className="mt-4 font-display text-5xl md:text-7xl leading-[1.05]">{t.b2b.title}</h2>
+          <p className="mt-8 text-[17px] leading-9 text-parchment/70 font-light max-w-[46ch]">{t.b2b.sub}</p>
           <dl className="mt-12 space-y-8">
-            {[
-              ["התאמה אישית", "הטבעת סמל יחידה, לוגו ארגון או הקדשה אישית על גבי המסגרת."],
-              ["מחיר לכמויות", "מחירים מיוחדים בהזמנה מרוכזת של 10 יחידות ומעלה."],
-              ["אספקה מרוכזת", "משלוח ישיר לבסיס, ליחידה או למשרדי הארגון בכל הארץ."],
-            ].map(([t, d]) => (
-              <div key={t} className="flex gap-5">
+            {t.b2b.perks.map(([title, d]) => (
+              <div key={title} className="flex gap-5">
                 <span className="mt-3 w-8 h-px bg-gold shrink-0" />
                 <div>
-                  <dt className="font-serif text-2xl">{t}</dt>
+                  <dt className="font-serif text-2xl">{title}</dt>
                   <dd className="mt-1.5 text-parchment/55 font-light">{d}</dd>
                 </div>
               </div>
@@ -58,31 +65,35 @@ export function B2BPremium() {
           <div className="relative border border-gold/25 bg-night-2/80 backdrop-blur p-7 md:p-10">
             {state === "sent" ? (
               <div className="py-20 text-center">
-                <p className="font-display text-4xl gold-text">תודה, הפרטים התקבלו</p>
-                <p className="mt-4 text-parchment/65">נחזור אליכם עם הצעת מחיר, בדרך כלל תוך יום עסקים.</p>
+                <p className="font-display text-4xl gold-text">{t.b2b.sentTitle}</p>
+                <p className="mt-4 text-parchment/65">{t.b2b.sentSub}</p>
               </div>
             ) : (
               <form onSubmit={onSubmit} className="space-y-5" noValidate>
-                <p className="font-serif text-2xl">בקשת הצעת מחיר</p>
+                <p className="font-serif text-2xl">{t.b2b.formTitle}</p>
                 <div className="grid sm:grid-cols-2 gap-5">
-                  {field("contactName", "שם איש קשר", { autoComplete: "name", required: true })}
-                  {field("phone", "טלפון נייד", { type: "tel", inputMode: "tel", autoComplete: "tel", required: true, dir: "ltr" })}
+                  {field("contactName", t.b2b.contactName, { autoComplete: "name", required: true })}
+                  {field("phone", t.b2b.phone, { type: "tel", inputMode: "tel", autoComplete: "tel", required: true, dir: "ltr" })}
                 </div>
-                {field("organization", "שם היחידה / הגוף / הרשות", { required: true })}
+                {field("organization", t.b2b.org, { required: true })}
                 <div className="grid sm:grid-cols-2 gap-5">
-                  {field("quantity", "כמות מבוקשת", { type: "number", min: 1, inputMode: "numeric", required: true })}
+                  {field("quantity", t.b2b.qty, { type: "number", min: 1, inputMode: "numeric", required: true })}
                   <label className="block">
-                    <span className="block text-[13.5px] mb-2 text-parchment/60">דגם</span>
-                    <select name="model" className="field-dark" defaultValue="רחמים">{MODELS.map((m) => <option key={m}>{m}</option>)}</select>
+                    <span className="block text-[13.5px] mb-2 text-parchment/60">{t.b2b.model}</span>
+                    <select name="model" className="field-dark" defaultValue="רחמים">
+                      {MODEL_IDS.map((m) => (
+                        <option key={m.value} value={m.value}>{m.id ? products.find((p) => p.id === m.id)?.name ?? m.value : t.b2b.combined}</option>
+                      ))}
+                    </select>
                   </label>
                 </div>
                 <label className="block">
-                  <span className="block text-[13.5px] mb-2 text-parchment/60">הערות והקדשות</span>
+                  <span className="block text-[13.5px] mb-2 text-parchment/60">{t.b2b.notes}</span>
                   <textarea name="notes" rows={3} className="field-dark" />
                 </label>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-                <button disabled={state === "sending"} className="btn-gold w-full h-13 rounded-sm font-medium text-[16px]">{state === "sending" ? "שולח…" : "שליחה לקבלת הצעת מחיר"}</button>
-                {state === "error" && Object.keys(errors).length === 0 && <p className="text-[#e39a6d] text-[14px]">השליחה נכשלה. נסו שוב או כתבו לנו בוואטסאפ.</p>}
+                <button disabled={state === "sending"} className="btn-gold w-full h-13 rounded-sm font-medium text-[16px]">{state === "sending" ? t.b2b.sending : t.b2b.send}</button>
+                {state === "error" && Object.keys(errors).length === 0 && <p className="text-[#e39a6d] text-[14px]">{t.b2b.fail}</p>}
               </form>
             )}
           </div>

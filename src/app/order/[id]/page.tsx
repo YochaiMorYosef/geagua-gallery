@@ -4,6 +4,9 @@ import { dataMode, repo } from "@/lib/db";
 import { verifyOrderSig } from "@/lib/payments/sign";
 import { StoreShell } from "@/components/store/shell";
 import { money, orderNo } from "@/lib/format";
+import { getLocale } from "@/lib/i18n/server";
+import { dicts } from "@/lib/i18n/dict";
+import { localizeProduct } from "@/lib/i18n/products";
 import { ClearCart, RefreshWhilePending } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -13,61 +16,64 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const { s = "" } = await searchParams;
   if (!verifyOrderSig(id, s)) notFound();
   const r = repo();
-  const [order, products, settings] = await Promise.all([r.getOrder(id), r.listProducts(), r.getSettings()]);
+  const [order, products, settings, locale] = await Promise.all([r.getOrder(id), r.listProducts(), r.getSettings(), getLocale()]);
+  const t = dicts[locale].order;
+  const m = (n: number) => money(n, locale);
+
   if (!order) {
     if (dataMode() !== "mock") notFound();
     // Demo hosting: the order may live on another server instance. Show a generic confirmation.
     return (
-      <StoreShell products={products} settings={settings} minimal>
+      <StoreShell products={products} settings={settings} locale={locale} minimal>
         <main className="mx-auto max-w-2xl px-5 py-16 md:py-24">
           <ClearCart />
-          <h1 className="font-serif text-4xl md:text-5xl font-bold">תודה, ההזמנה התקבלה</h1>
-          <p className="mt-4 text-lg text-soil/80">התשלום אושר וחשבונית נשלחת למייל. נעדכן בוואטסאפ כשההזמנה יוצאת, תוך {settings.leadTimeDays} ימי עסקים לכל היותר.</p>
-          <Link href="/" className="mt-8 inline-block underline">חזרה לגלריה</Link>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold">{t.thanksGeneric}</h1>
+          <p className="mt-4 text-lg text-soil/80">{t.genericLine(settings.leadTimeDays)}</p>
+          <Link href="/" className="mt-8 inline-block underline">{t.home}</Link>
         </main>
       </StoreShell>
     );
   }
   const paid = order.paymentStatus === "paid";
+  const nameOf = (pid: string, fallback: string) => {
+    const p = products.find((x) => x.id === pid);
+    return p ? localizeProduct(p, locale).name : fallback;
+  };
 
   return (
-    <StoreShell products={products} settings={settings} minimal>
+    <StoreShell products={products} settings={settings} locale={locale} minimal>
       <main className="mx-auto max-w-2xl px-5 py-16 md:py-24">
         {paid ? (
           <>
             <ClearCart />
-            <h1 className="font-serif text-4xl md:text-5xl font-bold">תודה, {order.customer.fullName.split(" ")[0]}</h1>
-            <p className="mt-4 text-lg text-soil/80">
-              ההזמנה {orderNo(order.number)} התקבלה והתשלום אושר. חשבונית נשלחת אל {order.customer.email}.
-            </p>
-            <p className="mt-3 text-soil/80">
-              כל יצירה מורכבת וממוסגרת בעבודת יד במיוחד עבורכם. נעדכן בוואטסאפ כשההזמנה יוצאת, תוך {settings.leadTimeDays} ימי עסקים לכל היותר.
-            </p>
+            <h1 className="font-serif text-4xl md:text-5xl font-bold">{t.thanks(order.customer.fullName.split(" ")[0])}</h1>
+            <p className="mt-4 text-lg text-soil/80">{t.paidLine(orderNo(order.number), order.customer.email)}</p>
+            <p className="mt-3 text-soil/80">{t.craftLine(settings.leadTimeDays)}</p>
           </>
         ) : order.paymentStatus === "pending" ? (
           <>
             <RefreshWhilePending />
-            <h1 className="font-serif text-4xl font-bold">מאשרים את התשלום…</h1>
-            <p className="mt-4 text-soil/80">זה לוקח בדרך כלל כמה שניות. הדף יתעדכן לבד.</p>
+            <h1 className="font-serif text-4xl font-bold">{t.confirming}</h1>
+            <p className="mt-4 text-soil/80">{t.confirmingSub}</p>
           </>
         ) : (
           <>
-            <h1 className="font-serif text-4xl font-bold">התשלום לא הושלם</h1>
-            <p className="mt-4 text-soil/80">לא חויבתם. אפשר לחזור לסל ולנסות שוב.</p>
-            <a href="/checkout" className="mt-6 inline-flex h-11 items-center px-6 rounded-md bg-soil text-stone">חזרה להזמנה</a>
+            <h1 className="font-serif text-4xl font-bold">{t.failed}</h1>
+            <p className="mt-4 text-soil/80">{t.failedSub}</p>
+            <Link href="/checkout" className="mt-6 inline-flex h-11 items-center px-6 rounded-md bg-soil text-stone">{t.back}</Link>
           </>
         )}
 
         <div className="mt-10 rounded-md bg-stone-2 p-6">
           <ul className="space-y-2">
             {order.items.map((i) => (
-              <li key={i.productId} className="flex justify-between"><span>דגם {i.name} × {i.quantity}</span><span className="tabular-nums">{money(i.unitPrice * i.quantity)}</span></li>
+              <li key={i.productId} className="flex justify-between"><span>{t.model(nameOf(i.productId, i.name))} × {i.quantity}</span><span className="tabular-nums">{m(i.unitPrice * i.quantity)}</span></li>
             ))}
-            <li className="flex justify-between text-soil/70"><span>משלוח</span><span className="tabular-nums">{order.shippingFee ? money(order.shippingFee) : "ללא עלות"}</span></li>
-            <li className="flex justify-between pt-2 border-t border-soil/15 font-semibold"><span>סה״כ</span><span className="tabular-nums">{money(order.total)}</span></li>
+            <li className="flex justify-between text-soil/70"><span>{t.shipping}</span><span className="tabular-nums">{order.shippingFee ? m(order.shippingFee) : t.free}</span></li>
+            <li className="flex justify-between pt-2 border-t border-soil/15 font-semibold"><span>{t.total}</span><span className="tabular-nums">{m(order.total)}</span></li>
           </ul>
         </div>
-        <Link href="/" className="mt-8 inline-block underline">חזרה לגלריה</Link>
+        <Link href="/" className="mt-8 inline-block underline">{t.home}</Link>
       </main>
     </StoreShell>
   );

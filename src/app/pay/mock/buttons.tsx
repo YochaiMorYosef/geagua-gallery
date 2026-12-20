@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export function MockPayButtons({ o, s }: { o: string; s: string }) {
+export function MockPayButtons({ o, s, en }: { o: string; s: string; en?: boolean }) {
   const [busy, setBusy] = useState(false);
   const go = async (outcome: "paid" | "cancel") => {
     setBusy(true);
@@ -10,8 +10,8 @@ export function MockPayButtons({ o, s }: { o: string; s: string }) {
   };
   return (
     <div className="mt-6 space-y-2">
-      <button disabled={busy} onClick={() => go("paid")} className="w-full h-12 rounded-lg bg-emerald-600 text-white font-semibold disabled:opacity-60">אישור תשלום (סימולציה)</button>
-      <button disabled={busy} onClick={() => go("cancel")} className="w-full h-11 rounded-lg text-slate-600 hover:bg-slate-50">ביטול וחזרה לאתר</button>
+      <button disabled={busy} onClick={() => go("paid")} className="w-full h-12 rounded-lg bg-emerald-600 text-white font-semibold disabled:opacity-60">{en ? "Approve payment (simulation)" : "אישור תשלום (סימולציה)"}</button>
+      <button disabled={busy} onClick={() => go("cancel")} className="w-full h-11 rounded-lg text-slate-600 hover:bg-slate-50">{en ? "Cancel and return to site" : "ביטול וחזרה לאתר"}</button>
     </div>
   );
 }

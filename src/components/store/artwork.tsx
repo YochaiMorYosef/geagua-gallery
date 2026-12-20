@@ -8,7 +8,7 @@ import { sandTexture } from "@/lib/sand";
 export function Artwork({ product, className = "" }: { product: Pick<Product, "id" | "frame" | "backing" | "sandOrigins" | "dimensions" | "imageUrl" | "name">; className?: string }) {
   if (product.imageUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={product.imageUrl} alt={`דגם ${product.name}`} className={`h-auto w-full object-contain ${className}`} />;
+    return <img src={product.imageUrl} alt={product.name} className={`h-auto w-full object-contain ${className}`} />;
   }
   const square = product.dimensions.startsWith("26");
   const W = 260;
@@ -33,7 +33,7 @@ export function Artwork({ product, className = "" }: { product: Pick<Product, "i
   const archBottom = H - f - 26;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`איור של דגם ${product.name}`} className={className}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={product.name} className={className}>
       <defs>
         <linearGradient id={`fr-${id}`} x1="0" y1="0" x2="1" y2="1">
           {silver ? (

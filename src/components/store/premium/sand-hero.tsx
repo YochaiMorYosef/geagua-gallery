@@ -1,6 +1,7 @@
 "use client";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Opening scene: a thin stream of real-coloured sand falls into a glass vial that slowly fills,
@@ -10,6 +11,7 @@ export function SandHero() {
   const ref = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
+  const { t, locale } = useT();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const textY = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -70,10 +72,10 @@ export function SandHero() {
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1 }}
             className="text-gold-2/80 text-[15px] tracking-wide"
           >
-            מהדורה ראשונה ממוספרת • בעבודת יד
+            {t.hero.eyebrow}
           </motion.p>
-          <h1 className="mt-5 font-display text-[3.4rem] leading-[1.02] sm:text-[4.6rem] md:text-[5.6rem] lg:text-[6.6rem]">
-            {["פיסת אדמת", "ארץ ישראל", "אצלכם על הקיר"].map((line, i) => (
+          <h1 className={`mt-5 font-display leading-[1.02] ${locale === "en" ? "text-[2.9rem] sm:text-[4rem] md:text-[4.8rem] lg:text-[5.6rem]" : "text-[3.4rem] sm:text-[4.6rem] md:text-[5.6rem] lg:text-[6.6rem]"}`}>
+            {t.hero.lines.map((line, i) => (
               <motion.span
                 key={line}
                 className={`block ${i === 1 ? "gold-text" : ""}`}
@@ -89,11 +91,11 @@ export function SandHero() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 1.2 }}
             className="mt-8 text-[17px] md:text-lg leading-8 text-parchment/75 max-w-[44ch] font-light"
           >
-            פסוקי נחמה, אמונה וגעגוע, ולצדם מבחנת חול אמיתי שנאסף ביד מהר הבית וירושלים, מגוש קטיף ומכפר עזה.
+            {t.hero.sub}
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.9 }} className="mt-10 flex flex-wrap gap-3">
-            <a href="#collection" className="btn-gold inline-flex h-13 items-center rounded-sm px-9 text-[16px] font-medium">לבחירת יצירה</a>
-            <a href="#b2b" className="btn-ghost inline-flex h-13 items-center rounded-sm px-7 text-[16px]">מתנות הוקרה לארגונים</a>
+            <a href="#collection" className="btn-gold inline-flex h-13 items-center rounded-sm px-9 text-[16px] font-medium">{t.hero.cta}</a>
+            <a href="#b2b" className="btn-ghost inline-flex h-13 items-center rounded-sm px-7 text-[16px]">{t.hero.cta2}</a>
           </motion.div>
         </motion.div>
 

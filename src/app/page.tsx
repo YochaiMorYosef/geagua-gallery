@@ -1,4 +1,6 @@
 import { repo } from "@/lib/db";
+import { getLocale } from "@/lib/i18n/server";
+import { localizeProduct } from "@/lib/i18n/products";
 import { StoreShell } from "@/components/store/shell";
 import { Footer, WhatsAppFab } from "@/components/store/sections";
 import { SandHero } from "@/components/store/premium/sand-hero";
@@ -12,17 +14,17 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const r = repo();
-  const [products, settings] = await Promise.all([r.listProducts(), r.getSettings()]);
+  const [products, settings, locale] = await Promise.all([r.listProducts(), r.getSettings(), getLocale()]);
   return (
     <div className="bg-night">
-      <StoreShell products={products} settings={settings}>
+      <StoreShell products={products} settings={settings} locale={locale}>
         <main>
           <SandHero />
           <Soils />
           <VerseReveal />
           <section id="collection" className="relative bg-night scroll-mt-20">
             <CollectionIntro />
-            {products.map((p, i) => <Showcase key={p.id} product={p} index={i} />)}
+            {products.map((p, i) => <Showcase key={p.id} product={localizeProduct(p, locale)} index={i} />)}
           </section>
           <Craft />
           <StoryPremium />

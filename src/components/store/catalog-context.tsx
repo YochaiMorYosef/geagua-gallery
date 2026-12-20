@@ -1,12 +1,13 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import type { Product, Settings } from "@/lib/types";
+import type { Settings } from "@/lib/types";
+import type { LocalizedProduct } from "@/lib/i18n/products";
 
-interface Catalog { products: Product[]; settings: Settings; stock: Record<string, number> }
+interface Catalog { products: LocalizedProduct[]; settings: Settings; stock: Record<string, number> }
 const Ctx = createContext<Catalog | null>(null);
 
 /** Holds the product list and refreshes live stock every 30s (and when the tab regains focus). */
-export function CatalogProvider({ products, settings, children }: { products: Product[]; settings: Settings; children: React.ReactNode }) {
+export function CatalogProvider({ products, settings, children }: { products: LocalizedProduct[]; settings: Settings; children: React.ReactNode }) {
   const [stock, setStock] = useState<Record<string, number>>(() => Object.fromEntries(products.map((p) => [p.id, p.stock])));
   useEffect(() => {
     let alive = true;

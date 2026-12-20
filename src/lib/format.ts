@@ -1,5 +1,8 @@
-const ils = new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 });
-export const money = (n: number) => ils.format(n);
+const fmt = {
+  he: new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }),
+  en: new Intl.NumberFormat("en-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }),
+};
+export const money = (n: number, locale: "he" | "en" = "he") => fmt[locale].format(n);
 
 const dt = new Intl.DateTimeFormat("he-IL", {
   timeZone: "Asia/Jerusalem",

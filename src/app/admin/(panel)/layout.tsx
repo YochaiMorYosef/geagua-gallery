@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const user = await requireAdmin();
   const mock = dataMode() === "mock" || env.paymentProvider() === "mock";
   return (
-    <div className="min-h-dvh bg-[#f6f3ee] text-soil md:flex">
+    <div dir="rtl" lang="he" className="min-h-dvh bg-[#f6f3ee] text-soil md:flex">
       <AdminNav user={user} />
       <div className="flex-1 min-w-0 pb-24 md:pb-10">
         {mock && (
