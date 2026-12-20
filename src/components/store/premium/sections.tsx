@@ -4,6 +4,7 @@ import { ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
+import { CRAFT_ICONS } from "./craft-icons";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
@@ -35,20 +36,32 @@ export function CollectionIntro() {
 export function Craft() {
   const { t } = useT();
   return (
-    <section className="relative bg-night text-parchment py-28 md:py-36 border-t border-parchment/5">
+    <section className="relative bg-night text-parchment py-24 md:py-36 border-t border-parchment/5">
       <div className="mx-auto max-w-7xl px-6">
         <Reveal><h2 className="font-display text-5xl md:text-6xl">{t.craft.title}</h2></Reveal>
-        <ol className="mt-16 grid md:grid-cols-3 gap-12 md:gap-10">
-          {t.craft.steps.map((c, i) => (
-            <Reveal key={c.t} delay={i * 0.15}>
-              <li className="relative">
-                <span className="font-display text-7xl gold-text leading-none">{i + 1}</span>
-                <div className="hairline mt-6 mb-6" />
-                <h3 className="font-serif text-2xl">{c.t}</h3>
-                <p className="mt-3 text-parchment/60 leading-7 font-light">{c.d}</p>
-              </li>
-            </Reveal>
-          ))}
+        <ol className="relative mt-14 md:mt-20 grid md:grid-cols-3 gap-0 md:gap-12">
+          {/* desktop: one golden thread through the three numbers */}
+          <div aria-hidden className="hidden md:block absolute top-7 inset-x-[8%] h-px bg-gradient-to-l from-gold/10 via-gold/60 to-gold/10" />
+          {t.craft.steps.map((c, i) => {
+            const Icon = CRAFT_ICONS[i];
+            const last = i === t.craft.steps.length - 1;
+            return (
+              <Reveal key={c.t} delay={i * 0.12}>
+                <li className="relative flex md:block gap-5 pb-12 md:pb-0">
+                  {/* mobile: vertical thread connecting the steps */}
+                  {!last && <span aria-hidden className="md:hidden absolute top-14 bottom-0 start-7 w-px bg-gradient-to-b from-gold/60 to-gold/10" />}
+                  <div className="relative z-10 shrink-0 flex md:items-center md:gap-5">
+                    <span className="w-14 h-14 rounded-full grid place-items-center bg-night ring-1 ring-gold/60 shadow-[0_0_24px_-6px_rgba(201,162,94,.6)] font-display text-3xl gold-text tabular-nums">{i + 1}</span>
+                  </div>
+                  <div className="min-w-0 md:mt-8">
+                    <div className="w-20 h-20 md:w-24 md:h-24 -ms-1 mb-4"><Icon /></div>
+                    <h3 className="font-serif text-2xl">{c.t}</h3>
+                    <p className="mt-2.5 text-parchment/60 leading-7 font-light max-w-[36ch]">{c.d}</p>
+                  </div>
+                </li>
+              </Reveal>
+            );
+          })}
         </ol>
       </div>
     </section>
