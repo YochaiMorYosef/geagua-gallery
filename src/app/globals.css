@@ -119,3 +119,22 @@ body {
 .field-dark[aria-invalid="true"] { border-color: #d27a4a; }
 .field-dark option { color: #1a120b; }
 @keyframes scroll-cue { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+
+/* ---------- admin (sales back-office) ---------- */
+.adm { font-family: "Rubik Variable", "Heebo Variable", system-ui, sans-serif; background: #f3f5f7; color: #1d2633; }
+.adm-card { background: #fff; border-radius: 22px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -12px rgba(16,24,40,.08); }
+.adm-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: #e0782f; color: #fff; font-weight: 600; padding: 0 1.25rem; height: 2.75rem; box-shadow: 0 10px 22px -10px rgba(224,120,47,.8); transition: filter .15s, transform .15s; }
+.adm-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.adm-btn:disabled { opacity: .5; transform: none; }
+.adm-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: #fff; color: #1d2633; border: 1px solid #e3e7ec; padding: 0 1rem; height: 2.5rem; font-weight: 500; }
+.adm-btn-ghost:hover { border-color: #c9d0d8; }
+.adm-input { width: 100%; border-radius: 12px; border: 1px solid #e3e7ec; background: #f8fafb; padding: .65rem .85rem; font-size: .95rem; color: #1d2633; }
+.adm-input:focus { outline: none; border-color: #e0782f; box-shadow: 0 0 0 3px rgb(224 120 47 / .15); background: #fff; }
+.tile { display: grid; place-items: center; border-radius: 12px; }
+.tile-orange { background: #fdeee4; color: #e0782f; }
+.tile-purple { background: #efeafd; color: #7458d6; }
+.tile-green { background: #e5f4ea; color: #2f8f4e; }
+.tile-yellow { background: #fdf3d6; color: #b07d06; }
+.tile-blue { background: #e7effc; color: #3a6fd8; }
+.tile-red { background: #fde7ea; color: #d23a4f; }
+.tile-gray { background: #eef1f4; color: #5b6676; }

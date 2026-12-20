@@ -15,7 +15,7 @@ export default async function SettingsPage() {
           <dl className="px-5 pb-5 text-[14px] space-y-2">
             <div className="flex justify-between"><dt>מסד נתונים</dt><dd>{dataMode() === "supabase" ? "Supabase ✓" : "מקומי (הדגמה)"}</dd></div>
             <div className="flex justify-between"><dt>סליקה</dt><dd>{grow ? `Grow (${process.env.GROW_ENV === "production" ? "ייצור" : "Sandbox"}) ✓` : "מדומה (הדגמה)"}</dd></div>
-            <p className="pt-2 text-[13px] text-soil/60">החיבורים מוגדרים במשתני הסביבה ב-Vercel (ראו README).</p>
+            <p className="pt-2 text-[13px] text-[#6b7685]">החיבורים מוגדרים במשתני הסביבה ב-Vercel (ראו README).</p>
           </dl>
         </Panel>
       </div>

@@ -10,7 +10,7 @@ export default async function ProductsPage() {
   return (
     <>
       <PageHead title="מוצרים ומלאי" />
-      <p className="px-4 md:px-8 -mt-2 mb-4 text-[13.5px] text-soil/60 max-w-3xl">
+      <p className="px-4 md:px-8 -mt-2 mb-4 text-[13.5px] text-[#6b7685] max-w-3xl">
         ״זמין למכירה״ הוא מה שהלקוחות רואים באתר. כשלקוח עובר לתשלום, היחידות נשמרות לו לזמן קצוב ומשתחררות אוטומטית אם התשלום לא הושלם.
       </p>
       <div className="px-4 md:px-8 grid xl:grid-cols-2 gap-4">

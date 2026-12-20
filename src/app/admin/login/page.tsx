@@ -6,11 +6,11 @@ export const metadata: Metadata = { title: "כניסה – ניהול גלריי
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   return (
-    <main dir="rtl" lang="he" className="min-h-dvh grid place-items-center bg-soil px-5 relative overflow-hidden">
-      <div className="absolute inset-0 opacity-30 bg-[url('/textures/furrow.webp')] bg-cover" aria-hidden />
-      <div className="relative w-full max-w-sm rounded-lg bg-stone p-8 shadow-2xl">
-        <div className="font-serif text-3xl font-bold">גלריית געגוע</div>
-        <div className="text-furrow/80 mt-1">כניסה למערכת הניהול</div>
+    <main dir="rtl" lang="he" className="adm min-h-dvh grid place-items-center px-5">
+      <div className="adm-card w-full max-w-sm p-8">
+        <span className="tile tile-orange w-12 h-12 font-display text-2xl">ג</span>
+        <div className="mt-5 text-[1.7rem] font-bold tracking-tight text-[#141c27]">גלריית געגוע</div>
+        <div className="text-[#6b7685] mt-1">כניסה למערכת הניהול</div>
         <LoginForm next={next} />
       </div>
     </main>

@@ -4,6 +4,7 @@ import "@fontsource/frank-ruhl-libre/500.css";
 import "@fontsource/frank-ruhl-libre/700.css";
 import "@fontsource-variable/heebo";
 import "@fontsource/bellefair/400.css";
+import "@fontsource-variable/rubik";
 import "./globals.css";
 import { getLocale } from "@/lib/i18n/server";
 import { dirOf } from "@/lib/i18n/dict";

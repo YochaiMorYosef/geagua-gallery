@@ -3,15 +3,15 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { money } from "@/lib/format";
 
 // single-series charts → one hue, validated for chroma & contrast on white.
-const SERIES = "#a8681c";
-const GRID = "#ece6dc";
-const AXIS = "#7d6e60";
+const SERIES = "#e0782f";
+const GRID = "#edf0f3";
+const AXIS = "#7b8594";
 
 function TipBox({ title, value, sub }: { title: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-md bg-white px-3 py-2 shadow-lg ring-1 ring-soil/10 text-[13px]">
+    <div className="rounded-md bg-white px-3 py-2 shadow-lg ring-1 ring-[#e3e7ec] text-[13px]">
       <div className="font-semibold text-[15px] tabular-nums">{value}</div>
-      <div className="text-soil/60">{title}{sub ? ` • ${sub}` : ""}</div>
+      <div className="text-[#6b7685]">{title}{sub ? ` • ${sub}` : ""}</div>
     </div>
   );
 }
@@ -20,7 +20,7 @@ type Day = { day: string; label: string; revenue: number; orders: number };
 
 export function RevenueChart({ data }: { data: Day[] }) {
   const total = data.reduce((s, d) => s + d.revenue, 0);
-  if (total === 0) return <p className="px-5 pb-6 pt-2 text-soil/60 text-[14px]">אין מכירות בטווח הזה. נסו טווח רחב יותר.</p>;
+  if (total === 0) return <p className="px-5 pb-6 pt-2 text-[#6b7685] text-[14px]">אין מכירות בטווח הזה. נסו טווח רחב יותר.</p>;
   const dense = data.length > 31;
   return (
     <div className="px-2 pb-3">
@@ -43,12 +43,12 @@ export function RevenueChart({ data }: { data: Day[] }) {
         </ResponsiveContainer>
       </div>
       <details className="px-3 mt-1 text-[13px]">
-        <summary className="cursor-pointer text-soil/60">הצגה כטבלה</summary>
+        <summary className="cursor-pointer text-[#6b7685]">הצגה כטבלה</summary>
         <div className="max-h-56 overflow-y-auto mt-2">
           <table className="w-full text-right">
-            <thead className="text-soil/60"><tr><th className="py-1 font-normal">יום</th><th className="font-normal">הזמנות</th><th className="font-normal">הכנסות</th></tr></thead>
+            <thead className="text-[#6b7685]"><tr><th className="py-1 font-normal">יום</th><th className="font-normal">הזמנות</th><th className="font-normal">הכנסות</th></tr></thead>
             <tbody className="tabular-nums">
-              {data.filter((d) => d.orders > 0).map((d) => <tr key={d.day} className="border-t border-soil/5"><td className="py-1">{d.label}</td><td>{d.orders}</td><td>{money(d.revenue)}</td></tr>)}
+              {data.filter((d) => d.orders > 0).map((d) => <tr key={d.day} className="border-t border-[#f0f2f5]"><td className="py-1">{d.label}</td><td>{d.orders}</td><td>{money(d.revenue)}</td></tr>)}
             </tbody>
           </table>
         </div>
@@ -61,7 +61,7 @@ type Prod = { name: string; units: number; revenue: number };
 
 /** Horizontal magnitude bars built in HTML (labels are Hebrew → native RTL text, no SVG bidi issues). */
 export function ProductBars({ data }: { data: Prod[] }) {
-  if (data.length === 0) return <p className="px-5 pb-6 pt-2 text-soil/60 text-[14px]">עדיין אין מכירות בטווח הזה.</p>;
+  if (data.length === 0) return <p className="px-5 pb-6 pt-2 text-[#6b7685] text-[14px]">עדיין אין מכירות בטווח הזה.</p>;
   const max = Math.max(...data.map((d) => d.revenue));
   return (
     <ul className="px-5 pb-5 pt-2 space-y-4">
@@ -69,9 +69,9 @@ export function ProductBars({ data }: { data: Prod[] }) {
         <li key={d.name} title={`${d.name}: ${money(d.revenue)}, ${d.units} יח׳`}>
           <div className="flex justify-between text-[14px]">
             <span className="font-medium">{d.name}</span>
-            <span className="tabular-nums"><span className="font-semibold">{money(d.revenue)}</span><span className="text-soil/55"> • {d.units} יח׳</span></span>
+            <span className="tabular-nums"><span className="font-semibold">{money(d.revenue)}</span><span className="text-[#6b7685]"> • {d.units} יח׳</span></span>
           </div>
-          <div className="mt-1.5 h-2.5 rounded-full bg-[#f1ece4]">
+          <div className="mt-1.5 h-2.5 rounded-full bg-[#f0f2f5]">
             <div className="h-full rounded-full" style={{ width: `${Math.max(3, (d.revenue / max) * 100)}%`, background: SERIES }} />
           </div>
         </li>
