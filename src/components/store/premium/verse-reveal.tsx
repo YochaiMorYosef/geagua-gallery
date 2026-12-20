@@ -13,7 +13,7 @@ export function VerseReveal() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
   const words = VERSE.split(" ");
   return (
-    <section ref={ref} className="relative bg-night text-parchment py-32 md:py-48 overflow-hidden">
+    <section ref={ref} className="relative bg-night text-parchment pt-28 md:pt-40 pb-6 md:pb-10 overflow-hidden">
       <div className="absolute inset-0 spotlight opacity-70" aria-hidden />
       <div className="relative mx-auto max-w-5xl px-6 text-center">
         <div className="hairline w-40 mx-auto mb-14" />

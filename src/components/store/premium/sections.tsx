@@ -162,7 +162,7 @@ export function VideoFeature() {
 
   if (!FILM_READY)
     return (
-      <section id="film" className="relative bg-night text-parchment py-20 md:py-32 overflow-hidden scroll-mt-20">
+      <section id="film" className="relative bg-night text-parchment pt-10 md:pt-14 pb-16 md:pb-24 overflow-hidden scroll-mt-20">
         <div className="absolute inset-0 spotlight" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal className="text-center">

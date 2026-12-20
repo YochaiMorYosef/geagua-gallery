@@ -14,6 +14,7 @@ const he = {
   },
   soils: {
     eyebrow: "שלוש אדמות, סיפור אחד",
+    keepScrolling: "המשיכו לגלול",
     aria: "שלוש האדמות",
     progress: "התקדמות",
     items: [
@@ -130,6 +131,7 @@ const en: Dict = {
   },
   soils: {
     eyebrow: "Three soils, one story",
+    keepScrolling: "Keep scrolling",
     aria: "The three soils",
     progress: "Progress",
     items: [
