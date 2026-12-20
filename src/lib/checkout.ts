@@ -66,5 +66,5 @@ export async function startCheckout(input: CheckoutInput) {
     }
   }
   await r.attachPayment(order.id, { provider: "mock", processId: `mock-${order.number}` });
-  return { orderId: order.id, paymentUrl: `/pay/mock?o=${order.id}&s=${sig}` };
+  return { orderId: order.id, paymentUrl: `/pay/mock?o=${order.id}&s=${sig}&t=${order.total}&n=${order.number}` };
 }

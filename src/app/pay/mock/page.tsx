@@ -8,10 +8,12 @@ import { MockPayButtons } from "./buttons";
 export const dynamic = "force-dynamic";
 
 /** Stand-in for Grow's hosted payment page while PAYMENT_PROVIDER=mock. */
-export default async function MockPay({ searchParams }: { searchParams: Promise<{ o?: string; s?: string }> }) {
-  const { o = "", s = "" } = await searchParams;
+export default async function MockPay({ searchParams }: { searchParams: Promise<{ o?: string; s?: string; t?: string; n?: string }> }) {
+  const { o = "", s = "", t, n } = await searchParams;
   if (env.paymentProvider() !== "mock" || !verifyOrderSig(o, s)) notFound();
-  const order = await repo().getOrder(o);
+  // Demo hosting may run this page on a different server instance than checkout; fall back to the signed URL values.
+  const found = await repo().getOrder(o);
+  const order = found ?? (t && n ? { total: Number(t), number: Number(n) } : null);
   if (!order) notFound();
   return (
     <main className="min-h-dvh grid place-items-center bg-[#f4f6f8] px-4 font-sans">
