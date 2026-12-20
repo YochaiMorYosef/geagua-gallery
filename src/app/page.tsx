@@ -1,0 +1,37 @@
+import { repo } from "@/lib/db";
+import { StoreShell } from "@/components/store/shell";
+import { Footer, WhatsAppFab } from "@/components/store/sections";
+import { SandHero } from "@/components/store/premium/sand-hero";
+import { Soils } from "@/components/store/premium/soils";
+import { VerseReveal } from "@/components/store/premium/verse-reveal";
+import { Showcase } from "@/components/store/premium/showcase";
+import { CollectionIntro, Craft, FaqPremium, StoryPremium } from "@/components/store/premium/sections";
+import { B2BPremium } from "@/components/store/premium/b2b";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const r = repo();
+  const [products, settings] = await Promise.all([r.listProducts(), r.getSettings()]);
+  return (
+    <div className="bg-night">
+      <StoreShell products={products} settings={settings}>
+        <main>
+          <SandHero />
+          <Soils />
+          <VerseReveal />
+          <section id="collection" className="relative bg-night scroll-mt-20">
+            <CollectionIntro />
+            {products.map((p, i) => <Showcase key={p.id} product={p} index={i} />)}
+          </section>
+          <Craft />
+          <StoryPremium />
+          <B2BPremium />
+          <FaqPremium settings={settings} />
+        </main>
+        <Footer settings={settings} />
+        <WhatsAppFab number={settings.whatsappNumber} />
+      </StoreShell>
+    </div>
+  );
+}

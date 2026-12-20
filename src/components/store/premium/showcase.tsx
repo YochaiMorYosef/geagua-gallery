@@ -1,0 +1,132 @@
+"use client";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { money } from "@/lib/format";
+import type { Product } from "@/lib/types";
+import { Artwork } from "../artwork";
+import { useCart } from "../cart-store";
+import { useCatalog } from "../catalog-context";
+
+/** One artwork per "wall": spotlight, gentle 3D tilt that follows the pointer, details beside it. */
+export function Showcase({ product: p, index }: { product: Product; index: number }) {
+  const { stock } = useCatalog();
+  const lines = useCart((s) => s.lines);
+  const add = useCart((s) => s.add);
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+  const reduce = useReducedMotion();
+  const available = stock[p.id] ?? p.stock;
+  const inCart = lines.find((l) => l.productId === p.id)?.quantity ?? 0;
+  const canAdd = available - inCart;
+  const soldOut = available <= 0;
+  const flip = index % 2 === 1;
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 120, damping: 14 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 120, damping: 14 });
+  const glareX = useTransform(mx, [-0.5, 0.5], ["20%", "80%"]);
+  const glare = useTransform(glareX, (x) => `radial-gradient(circle at ${x} 20%, rgba(255,255,255,.45), transparent 45%)`);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+
+  return (
+    <article id={`p-${p.id}`} className="relative scroll-mt-24 py-20 md:py-32 overflow-x-clip">
+      <div className={`mx-auto max-w-7xl px-6 grid md:grid-cols-2 gap-12 md:gap-20 items-center`}>
+        <motion.div
+          className={`relative flex justify-center ${flip ? "md:order-2" : ""}`}
+          initial={reduce ? false : { opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-15% 0px" }}
+          transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <div className="absolute -inset-10 spotlight" aria-hidden />
+          <div
+            className="relative w-full max-w-[400px] [perspective:1200px]"
+            onPointerMove={onMove}
+            onPointerLeave={() => { mx.set(0); my.set(0); }}
+          >
+            <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className="relative [transform-style:preserve-3d]">
+              <Artwork product={p} className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,.75)]" />
+              {!reduce && (
+                <motion.div
+                  aria-hidden
+                  className="absolute inset-0 pointer-events-none mix-blend-soft-light"
+                  style={{ background: glare }}
+                />
+              )}
+            </motion.div>
+            <div className="mx-auto mt-6 h-5 w-3/4 rounded-[50%] bg-black/70 blur-xl" aria-hidden />
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-15% 0px" }}
+          transition={{ duration: 1, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <p className="text-gold-2/70 text-[14px]">דגם</p>
+          <h3 className="font-display text-[3.6rem] md:text-[5rem] leading-none text-parchment">{p.name}</h3>
+          <div className="hairline w-32 my-8 !bg-gradient-to-l from-transparent via-gold/70 to-gold/70" />
+          <blockquote className="font-serif text-[1.7rem] md:text-[2.1rem] leading-[1.55] text-gold-2 max-w-[24ch]">״{p.verse}״</blockquote>
+          <cite className="block mt-3 not-italic text-[14px] text-parchment/50">{p.verseSource}</cite>
+
+          <p className="mt-8 text-[16px] leading-8 text-parchment/70 font-light max-w-[50ch]">{p.description}</p>
+
+          <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-parchment/10 py-5 text-[14px] max-w-md">
+            <div><dt className="text-parchment/45">מידות</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.dimensions}</dd></div>
+            <div><dt className="text-parchment/45">עומק</dt><dd className="mt-1 text-parchment/90 tabular-nums">{p.depth}</dd></div>
+            <div><dt className="text-parchment/45">חול מ</dt><dd className="mt-1 text-parchment/90">{p.sandOrigins.join(", ")}</dd></div>
+          </dl>
+
+          <div className="mt-8 flex items-end gap-6">
+            <div>
+              <div className="text-[2.4rem] font-light tabular-nums text-parchment leading-none">{money(p.price)}</div>
+              <div className="mt-1.5 text-[12.5px] text-parchment/45">כולל מע״מ</div>
+            </div>
+            <Stock available={available} />
+          </div>
+
+          <div className="mt-8 flex items-center gap-3 max-w-md">
+            <div className="inline-flex items-center h-13 rounded-sm border border-parchment/20 text-parchment">
+              <button aria-label="הוספת יחידה" className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={soldOut || qty >= canAdd} onClick={() => setQty((q) => q + 1)}><Plus size={16} /></button>
+              <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
+              <button aria-label="הפחתת יחידה" className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}><Minus size={16} /></button>
+            </div>
+            <button
+              disabled={soldOut || canAdd <= 0}
+              onClick={() => {
+                add(p.id, Math.min(qty, canAdd));
+                setQty(1);
+                setAdded(true);
+                setTimeout(() => setAdded(false), 1800);
+              }}
+              className="btn-gold h-13 flex-1 rounded-sm font-medium text-[16px]"
+            >
+              {soldOut ? "אזל מהמהדורה" : canAdd <= 0 ? "כל המלאי כבר בסל" : added ? "נוסף לסל ✓" : "הוספה לסל"}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </article>
+  );
+}
+
+function Stock({ available }: { available: number }) {
+  if (available <= 0) return <span className="text-[14px] text-[#e39a6d] pb-1">אזל מהמהדורה הנוכחית</span>;
+  if (available <= 5)
+    return (
+      <span className="inline-flex items-center gap-2 text-[14px] text-[#e9b37f] pb-1">
+        <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-[#e9b37f] animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-[#e9b37f]" /></span>
+        {available === 1 ? "נותרה יחידה אחרונה" : `נותרו ${available} יחידות בלבד`}
+      </span>
+    );
+  return <span className="inline-flex items-center gap-2 text-[14px] text-parchment/55 pb-1"><span className="w-1.5 h-1.5 rounded-full bg-gold" />זמין להזמנה מוקדמת</span>;
+}
