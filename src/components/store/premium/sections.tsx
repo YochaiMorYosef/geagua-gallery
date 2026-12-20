@@ -155,7 +155,23 @@ export function VideoFeature() {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(true);
+  const [rolling, setRolling] = useState(false);
   const reduce = useReducedMotion();
+
+  // the player reports its state; reveal the film a moment after it starts playing
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const fallback = setTimeout(() => setRolling(true), 6000); // never leave the still frame up for good
+    const onMsg = (e: MessageEvent) => {
+      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+      try {
+        const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+        if (d?.info?.playerState === 1 && !timer) timer = setTimeout(() => setRolling(true), 1200);
+      } catch {}
+    };
+    window.addEventListener("message", onMsg);
+    return () => { window.removeEventListener("message", onMsg); clearTimeout(timer); clearTimeout(fallback); };
+  }, []);
 
   const yt = (func: string) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
@@ -178,8 +194,7 @@ export function VideoFeature() {
 
   return (
     <section id="film" className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
-      <div ref={box} className="relative w-full aspect-video md:aspect-auto md:h-[100svh] bg-night"
-        style={{ backgroundImage: `url(https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg)`, backgroundSize: "cover", backgroundPosition: "center" }}>
+      <div ref={box} className="relative w-full overflow-hidden aspect-video md:aspect-auto md:h-[100svh] bg-night">
         {/* the iframe is sized to always cover the box (16:9), and is not clickable so YouTube's overlays never show */}
         <iframe
           ref={frame}
@@ -187,8 +202,12 @@ export function VideoFeature() {
           title={t.story.videoTitle}
           allow="autoplay; encrypted-media; picture-in-picture"
           tabIndex={-1}
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full md:w-[max(100vw,177.78svh)] md:h-[max(100svh,56.25vw)] border-0"
+          onLoad={() => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: YT_ID }), "*")}
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[calc(100%+180px)] md:w-[max(100vw,177.78svh)] md:h-[calc(max(100svh,56.25vw)+240px)] border-0"
         />
+        {/* still frame over the player until the film is really rolling, so YouTube's loader never shows */}
+        <div aria-hidden className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${rolling ? "opacity-0" : "opacity-100"}`}
+          style={{ backgroundImage: `url(https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg)` }} />
         {/* cinematic vignette + fade into the page */}
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,.55))]" aria-hidden />
         <div className="hidden md:block absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-night to-transparent" aria-hidden />
