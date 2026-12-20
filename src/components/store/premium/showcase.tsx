@@ -50,7 +50,7 @@ export function Showcase({ product: p, index }: { product: LocalizedProduct; ind
         >
           <div className="absolute -inset-10 spotlight" aria-hidden />
           <div
-            className="relative w-full max-w-[400px] [perspective:1200px]"
+            className="relative w-full max-w-[460px] [perspective:1200px]"
             onPointerMove={onMove}
             onPointerLeave={() => { mx.set(0); my.set(0); }}
           >

@@ -8,7 +8,7 @@ import { sandTexture } from "@/lib/sand";
 export function Artwork({ product, className = "" }: { product: Pick<Product, "id" | "frame" | "backing" | "sandOrigins" | "dimensions" | "imageUrl" | "name">; className?: string }) {
   if (product.imageUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={product.imageUrl} alt={product.name} className={`h-auto w-full object-contain ${className}`} />;
+    return <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async" className={`h-auto w-full object-contain ${className}`} />;
   }
   const square = product.dimensions.startsWith("26");
   const W = 260;

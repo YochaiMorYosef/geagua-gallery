@@ -65,7 +65,11 @@ export function StoryPremium() {
       <div className="relative mx-auto max-w-7xl px-6 py-28 md:py-40 grid lg:grid-cols-[1.2fr_1fr] gap-16 lg:gap-24">
         <div>
           <Reveal>
-            <p className="text-gold-2/75 text-[15px]">{t.story.byline}</p>
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/products/avishai.webp" alt={t.story.byline} className="w-16 h-16 rounded-full object-cover ring-1 ring-gold/50" />
+              <p className="text-gold-2/75 text-[15px]">{t.story.byline}</p>
+            </div>
             <h2 className="mt-4 font-display text-5xl md:text-7xl">{t.story.title}</h2>
           </Reveal>
           <Reveal delay={0.1} className="mt-10 space-y-6 text-[17px] leading-9 text-parchment/75 font-light max-w-[58ch]">

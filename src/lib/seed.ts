@@ -19,7 +19,7 @@ export const seedProducts = (): Product[] => [
     stock: 12,
     active: true,
     sortOrder: 1,
-    imageUrl: null,
+    imageUrl: "/products/rachamim.webp",
     updatedAt: now(),
   },
   {
@@ -38,7 +38,7 @@ export const seedProducts = (): Product[] => [
     stock: 15,
     active: true,
     sortOrder: 2,
-    imageUrl: null,
+    imageUrl: "/products/mikdash.webp",
     updatedAt: now(),
   },
   {
@@ -57,7 +57,7 @@ export const seedProducts = (): Product[] => [
     stock: 4,
     active: true,
     sortOrder: 3,
-    imageUrl: null,
+    imageUrl: "/products/halev.webp",
     updatedAt: now(),
   },
   {
@@ -76,7 +76,7 @@ export const seedProducts = (): Product[] => [
     stock: 10,
     active: true,
     sortOrder: 4,
-    imageUrl: null,
+    imageUrl: "/products/hatikva.webp",
     updatedAt: now(),
   },
 ];

@@ -194,19 +194,19 @@ end $$;
 revoke all on function create_pending_order, release_expired_orders, release_order, mark_order_paid, adjust_stock, restock_order from public, anon, authenticated;
 
 -- ---------- seed ----------
-insert into products (id, name, verse, verse_source, description, sand_origins, dimensions, depth, frame, backing, price, stock, sort_order) values
+insert into products (id, name, verse, verse_source, description, sand_origins, dimensions, depth, frame, backing, price, stock, sort_order, image_url) values
 ('rachamim','רחמים','בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַחֲמִים גְּדֹלִים אֲקַבְּצֵךְ','ישעיהו נ״ד, ז׳',
  'מגזרת נייר מוקפדת מבריסטול לבן על גבי בריסטול זהב, בעיטור שער המקדש. משלבת שלוש מבחנות חול אמיתי: מירושלים, מגוש קטיף ומכפר עזה. נתונה במסגרת עומק בגוון ברונזה-זהב עתיק.',
- '{ירושלים,גוש קטיף,כפר עזה}','26×26 ס״מ','3 ס״מ','bronze','gold',320,0,1),
+ '{ירושלים,גוש קטיף,כפר עזה}','26×26 ס״מ','3 ס״מ','bronze','gold',320,0,1,'/products/rachamim.webp'),
 ('mikdash','מקדש','וְעָשׂוּ לִי מִקְדָּשׁ וְשָׁכַנְתִּי בְּתוֹכָם','שמות כ״ה, ח׳',
  'מגזרת נייר מבריסטול לבן על גבי בריסטול זהב, בעיטור שער המקדש. משלבת מבחנת חול אמיתי מהר הבית – ירושלים. נתונה במסגרת עומק בגוון ברונזה-זהב עתיק.',
- '{הר הבית}','23×28 ס״מ','3 ס״מ','bronze','gold',250,0,2),
+ '{הר הבית}','23×28 ס״מ','3 ס״מ','bronze','gold',250,0,2,'/products/mikdash.webp'),
 ('halev','הלב','וְכָל דָּבָר יֵשׁ לוֹ לֵב וְגַם הָעוֹלָם בִּכְלָלוֹ יֵשׁ לוֹ לֵב','סיפורי מעשיות • רבי נחמן מברסלב',
  'מגזרת נייר מבריסטול לבן על גבי בריסטול זהב, בעיטור שער המקדש. משלבת מבחנת חול אמיתי מהר הבית – ירושלים. נתונה במסגרת עומק בגוון ברונזה-זהב עתיק.',
- '{הר הבית}','23×28 ס״מ','3 ס״מ','bronze','gold',250,0,3),
+ '{הר הבית}','23×28 ס״מ','3 ס״מ','bronze','gold',250,0,3,'/products/halev.webp'),
 ('hatikva','התקווה','לִהְיוֹת עַם חָפְשִׁי בְּאַרְצֵנוּ אֶרֶץ צִיּוֹן וִירוּשָׁלַיִם','המנון המדינה • נפתלי הרץ אימבר',
  'מגזרת נייר מבריסטול לבן על גבי בריסטול בגוון כחול-תכלת, בעיטור דגל ישראל. משלבת מבחנת חול אמיתי מירושלים. נתונה במסגרת עומק בגוון כסף מודרני.',
- '{ירושלים}','22×28 ס״מ','3 ס״מ','silver','tekhelet',250,0,4)
+ '{ירושלים}','22×28 ס״מ','3 ס״מ','silver','tekhelet',250,0,4,'/products/hatikva.webp')
 on conflict (id) do nothing;
 
 insert into settings (id, data) values (true, '{
