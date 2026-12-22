@@ -1,6 +1,6 @@
 "use client";
 import { useHydrated } from "./use-hydrated";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { BookOpenText, Images, Landmark, Menu, MessagesSquare, Phone, ShoppingBag, X, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -8,6 +8,32 @@ import { useCart } from "./cart-store";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "./lang-switch";
 import { afterDicts } from "@/lib/i18n/after";
+
+const MENU_ICONS: Record<string, LucideIcon> = {
+  "/#collection": Images,
+  "/#story": BookOpenText,
+  "/#b2b": Landmark,
+  "/#faq": MessagesSquare,
+  "/#contact": Phone,
+};
+
+/** Gold medallion icon for the mobile menu: spins in once, then glows when the row is touched. */
+function MenuIcon({ href, i }: { href: string; i: number }) {
+  const Icon = MENU_ICONS[href];
+  if (!Icon) return null;
+  return (
+    <motion.span
+      aria-hidden
+      className="relative shrink-0 w-12 h-12 rounded-full grid place-items-center text-gold-2 bg-gradient-to-br from-gold/25 to-gold/5 ring-1 ring-gold/50 shadow-[0_6px_18px_-8px_rgba(160,120,50,.8)] transition-transform group-active:scale-95"
+      initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+      animate={{ rotate: 0, scale: 1, opacity: 1 }}
+      transition={{ delay: 0.12 + i * 0.07, type: "spring", stiffness: 260, damping: 16 }}
+    >
+      <span className="absolute inset-1 rounded-full border border-dashed border-gold/35" />
+      <Icon size={21} strokeWidth={1.6} />
+    </motion.span>
+  );
+}
 
 /** Logo mark + name, side by side. */
 function Brand({ big = false }: { big?: boolean }) {
@@ -35,9 +61,11 @@ export function Header({ announcement, solid = false, after = false }: { announc
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("menu-open");
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      document.documentElement.classList.remove("menu-open");
     };
   }, [menuOpen]);
   // Close the menu first (it locks page scroll), then scroll to the section.
@@ -118,7 +146,8 @@ export function Header({ announcement, solid = false, after = false }: { announc
             <nav className="relative flex-1 px-8 pt-8 flex flex-col gap-2">
               {links.map((l, i) => (
                 <motion.div key={l.href} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.35 }}>
-                  <Link href={l.href} onClick={(e) => goTo(e, l.href)} className="block py-3 font-display text-4xl text-parchment hover:text-gold-2 border-b border-parchment/10">
+                  <Link href={l.href} onClick={(e) => goTo(e, l.href)} className={`group flex items-center gap-4 py-3 font-display text-parchment hover:text-gold-2 border-b border-parchment/10 ${after ? "text-[2rem]" : "text-4xl"}`}>
+                    {after && <MenuIcon href={l.href} i={i} />}
                     {l.label}
                   </Link>
                 </motion.div>

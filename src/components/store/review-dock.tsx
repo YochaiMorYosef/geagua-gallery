@@ -36,6 +36,16 @@ export function ReviewDock({ version, concept, font, body }: { version: Version;
   const [b, setB] = useState<BodyFontId>(body);
   const [c, setC] = useState<Concept>(concept);
   const root = useRef<HTMLDivElement>(null);
+  // floating buttons step aside while the visitor is filling in a form (see .form-focus in globals.css)
+  useEffect(() => {
+    const inForm = (t: EventTarget | null) => t instanceof Element && !!t.closest("form");
+    const html = document.documentElement;
+    const onIn = (e: FocusEvent) => html.classList.toggle("form-focus", inForm(e.target));
+    const onOut = (e: FocusEvent) => { if (!inForm(e.relatedTarget)) html.classList.remove("form-focus"); };
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => { document.removeEventListener("focusin", onIn); document.removeEventListener("focusout", onOut); html.classList.remove("form-focus"); };
+  }, []);
 
   useEffect(() => {
     if (!panel) return;
@@ -60,7 +70,7 @@ export function ReviewDock({ version, concept, font, body }: { version: Version;
   const pill = "inline-flex items-center gap-1.5 h-10 rounded-full px-3.5 bg-white text-[#1d2633] text-[13px] font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] ring-1 ring-black/5";
 
   return (
-    <div ref={root} className="fixed z-40 bottom-20 md:bottom-6 start-3 md:start-6 print:hidden" dir={en ? "ltr" : "rtl"}>
+    <div ref={root} className={`review-dock fixed z-40 bottom-20 md:bottom-6 start-3 md:start-6 print:hidden transition-opacity duration-200`} dir={en ? "ltr" : "rtl"}>
       <AnimatePresence>
         {panel && (
           <motion.div

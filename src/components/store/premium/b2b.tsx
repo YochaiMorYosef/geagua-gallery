@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { useCatalog } from "../catalog-context";
 import { useT } from "@/lib/i18n/client";
 import { Reveal } from "./sections";
@@ -61,14 +62,10 @@ export function B2BForm({ labels, light = false }: { labels: B2BLabels; light?: 
       {field("organization", labels.org, { required: true })}
       <div className="grid sm:grid-cols-2 gap-5">
         {field("quantity", labels.qty, { type: "number", min: 1, inputMode: "numeric", required: true })}
-        <label className="block">
-          <span className="block text-[13.5px] mb-2 text-parchment/60">{labels.model}</span>
-          <select name="model" className="field-dark" defaultValue="געגוע">
-            {MODEL_IDS.map((m) => (
-              <option key={m.value} value={m.value}>{m.id ? products.find((p) => p.id === m.id)?.name ?? m.value : t.b2b.combined}</option>
-            ))}
-          </select>
-        </label>
+        <ModelPicker
+          label={labels.model}
+          options={MODEL_IDS.map((m) => ({ value: m.value, label: m.id ? products.find((p) => p.id === m.id)?.name ?? m.value : t.b2b.combined }))}
+        />
       </div>
       <label className="block">
         <span className="block text-[13.5px] mb-2 text-parchment/60">{labels.notes}</span>
@@ -111,5 +108,83 @@ export function B2BPremium() {
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/**
+ * The "design" dropdown, drawn by us instead of the phone's native picker, so it opens right under the
+ * field, in the site's colours and fonts. Keyboard: arrows, Enter/Space, Escape. Sends its value via a hidden input.
+ */
+function ModelPicker({ label, options }: { label: string; options: { value: string; label: string }[] }) {
+  const [value, setValue] = useState(options[0]?.value ?? "");
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const id = useId();
+  const current = options.find((o) => o.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    list.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // never open half off-screen
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  const choose = (i: number) => { setValue(options[i].value); setOpen(false); };
+  const openAt = () => { setHi(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") return setOpen(false);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return openAt();
+      setHi((h) => (h + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length);
+    }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (open) choose(hi); else openAt(); }
+  };
+
+  return (
+    <div ref={root} className="relative">
+      <span id={`${id}-l`} className="block text-[13.5px] mb-2 text-parchment/60">{label}</span>
+      <input type="hidden" name="model" value={value} />
+      <button
+        type="button"
+        className="field-dark flex items-center justify-between gap-3 text-start"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={`${id}-l`}
+        onClick={() => (open ? setOpen(false) : openAt())}
+        onKeyDown={onKey}
+      >
+        <span>{current?.label}</span>
+        <ChevronDown size={18} className={`shrink-0 text-gold transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul
+          ref={list}
+          role="listbox"
+          aria-labelledby={`${id}-l`}
+          className="absolute z-30 inset-x-0 top-[calc(100%+6px)] overflow-hidden rounded-md bg-white text-[#2b1f17] shadow-[0_18px_40px_-12px_rgba(43,31,23,.45)] ring-1 ring-[#2b1f17]/10 py-1"
+        >
+          {options.map((o, i) => {
+            const sel = o.value === value;
+            return (
+              <li
+                key={o.value}
+                role="option"
+                aria-selected={sel}
+                onPointerEnter={() => setHi(i)}
+                onClick={() => choose(i)}
+                className={`flex items-center justify-between gap-3 px-4 py-3 text-[15.5px] cursor-pointer ${i === hi ? "bg-[#f3ecdf]" : ""} ${sel ? "font-semibold text-[#84601f]" : ""}`}
+              >
+                {o.label}
+                {sel && <Check size={16} className="text-[#a07832]" />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
