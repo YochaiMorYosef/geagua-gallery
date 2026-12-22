@@ -172,7 +172,11 @@ export function VideoFeature({ bare = false }: { bare?: boolean } = {}) {
 
   return (
     <section id={bare ? "top" : "film"} className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
-      <div className={`relative w-full overflow-hidden aspect-video md:aspect-auto bg-black ${bare ? "md:h-[calc(100svh-6.5rem)]" : "md:h-[100svh]"}`}>
+      {/* tapping anywhere on the film turns the sound on, tapping again mutes it */}
+      <div
+        onClick={toggleSound}
+        className={`relative w-full overflow-hidden aspect-video md:aspect-auto bg-black cursor-pointer ${bare ? "md:h-[calc(100svh-6.5rem)]" : "md:h-[100svh]"}`}
+      >
         <video
           ref={ref}
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
@@ -221,15 +225,18 @@ export function VideoFeature({ bare = false }: { bare?: boolean } = {}) {
   );
 }
 
+/** Round icon-only sound toggle, high contrast on any frame. */
 function SoundButton({ muted, onClick, locale }: { muted: boolean; onClick: () => void; locale: string }) {
+  const label = muted ? (locale === "en" ? "Turn sound on" : "הפעלת קול") : (locale === "en" ? "Mute" : "השתקה");
   return (
     <button
-      onClick={onClick}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
       aria-pressed={!muted}
-      className="shrink-0 inline-flex items-center gap-2 h-11 rounded-full px-5 text-[14px] font-medium bg-[#1a1410]/85 text-white ring-1 ring-white/60 shadow-[0_8px_24px_-6px_rgba(0,0,0,.6)] backdrop-blur-sm hover:bg-[#1a1410] transition-colors"
+      aria-label={label}
+      title={label}
+      className="shrink-0 grid place-items-center w-12 h-12 rounded-full bg-[#1a1410]/85 text-white ring-1 ring-white/60 shadow-[0_8px_24px_-6px_rgba(0,0,0,.6)] backdrop-blur-sm hover:bg-[#1a1410] hover:scale-105 transition-[background-color,transform]"
     >
-      {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-      {muted ? (locale === "en" ? "Sound on" : "הפעלת קול") : (locale === "en" ? "Mute" : "השתקה")}
+      {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
     </button>
   );
 }
