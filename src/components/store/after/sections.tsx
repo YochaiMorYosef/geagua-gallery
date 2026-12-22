@@ -13,6 +13,7 @@ import { useCart } from "../cart-store";
 import { useCatalog } from "../catalog-context";
 import { Lightbox } from "../lightbox";
 import { B2BForm } from "../premium/b2b";
+import { WhatsAppIcon } from "../sections";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
@@ -393,7 +394,7 @@ export function ContactBlock({ settings }: { settings: Settings }) {
             rel="noopener"
             className="inline-flex items-center gap-2 h-13 px-7 rounded-sm bg-[#25d366] text-white font-medium shadow-[0_12px_28px_-12px_rgba(37,211,102,.8)] hover:brightness-105"
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z" /></svg>
+            <WhatsAppIcon size={20} />
             {a.contact.whatsapp}
           </a>
           <a href={`mailto:${settings.contactEmail}`} className="btn-ghost inline-flex items-center gap-2 h-13 px-7 rounded-sm font-medium bg-night/60">
