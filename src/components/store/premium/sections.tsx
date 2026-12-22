@@ -141,80 +141,63 @@ export function FaqPremium({ settings }: { settings: Settings }) {
 }
 
 /**
- * TV-style showcase film, streamed from YouTube (unlisted): full-bleed, autoplays muted in a loop
- * (browsers only allow muted autoplay), with a sound toggle. Pauses when off-screen to save battery.
+ * TV-style showcase film, served from the site itself: plays on its own, muted, in an endless loop,
+ * with no player controls at all. A sound button turns the audio on. Pauses only while off-screen.
  * Desktop: fills the screen (cover crop). Mobile: full width at the film's own 16:9 so nothing is cut.
  */
-const YT_ID = "MDZOZO9uYi4";
-const YT_SRC =
-  `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&mute=1&loop=1&playlist=${YT_ID}` +
-  "&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1";
-
 export function VideoFeature({ bare = false }: { bare?: boolean } = {}) {
   const { t, locale } = useT();
-  const frame = useRef<HTMLIFrameElement>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [rolling, setRolling] = useState(false);
   const reduce = useReducedMotion();
 
-  // the player reports its state; reveal the film a moment after it starts playing
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const fallback = setTimeout(() => setRolling(true), 6000); // never leave the still frame up for good
-    const onMsg = (e: MessageEvent) => {
-      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
-      try {
-        const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
-        if (d?.info?.playerState === 1 && !timer) timer = setTimeout(() => setRolling(true), 1200);
-      } catch {}
-    };
-    window.addEventListener("message", onMsg);
-    return () => { window.removeEventListener("message", onMsg); clearTimeout(timer); clearTimeout(fallback); };
-  }, []);
-
-  const yt = (func: string) =>
-    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
+    const v = ref.current;
+    if (!v) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !reduce) yt("playVideo");
-      else yt("pauseVideo");
-    }, { threshold: 0.2 });
-    io.observe(el);
+      if (e.isIntersecting && !reduce) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.15 });
+    io.observe(v);
     return () => io.disconnect();
   }, [reduce]);
 
   const toggleSound = () => {
-    if (muted) { yt("unMute"); yt("playVideo"); } else yt("mute");
-    setMuted(!muted);
+    const v = ref.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+    v.play().catch(() => {});
   };
 
   return (
     <section id={bare ? "top" : "film"} className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
-      <div ref={box} className={`relative w-full overflow-hidden aspect-video md:aspect-auto bg-night ${bare ? "md:h-[calc(100svh-6.5rem)]" : "md:h-[100svh]"}`}>
-        {/* the iframe is sized to always cover the box (16:9), and is not clickable so YouTube's overlays never show */}
-        <iframe
-          ref={frame}
-          src={YT_SRC}
-          title={t.story.videoTitle}
-          allow="autoplay; encrypted-media; picture-in-picture"
+      <div className={`relative w-full overflow-hidden aspect-video md:aspect-auto bg-black ${bare ? "md:h-[calc(100svh-6.5rem)]" : "md:h-[100svh]"}`}>
+        <video
+          ref={ref}
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          autoPlay={!reduce}
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          disableRemotePlayback
+          controls={false}
+          preload="auto"
+          poster="/media/film-poster.webp"
+          aria-hidden
           tabIndex={-1}
-          onLoad={() => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: YT_ID }), "*")}
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[calc(100%+180px)] md:w-[max(100vw,177.78svh)] md:h-[calc(max(100svh,56.25vw)+240px)] border-0"
-        />
-        {/* still frame over the player until the film is really rolling, so YouTube's loader never shows */}
-        <div aria-hidden className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${rolling ? "opacity-0" : "opacity-100"}`}
-          style={{ backgroundImage: `url(https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg)` }} />
+        >
+          <source src="/media/film-sm.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/media/film.mp4" type="video/mp4" />
+        </video>
         {/* cinematic vignette + fade into the page */}
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,.55))]" aria-hidden />
         {!bare && <div className="hidden md:block absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-night to-transparent" aria-hidden />}
         <div className={`absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-night to-transparent ${bare ? "h-10 md:h-24 via-transparent" : "h-24 md:h-56 via-night/60"}`} aria-hidden />
 
         {bare && (
-          <div className="absolute bottom-3 md:bottom-8 end-3 md:end-8">
+          <div className="absolute bottom-4 md:bottom-8 end-4 md:end-8">
             <SoundButton muted={muted} onClick={toggleSound} locale={locale} />
           </div>
         )}
@@ -243,7 +226,7 @@ function SoundButton({ muted, onClick, locale }: { muted: boolean; onClick: () =
     <button
       onClick={onClick}
       aria-pressed={!muted}
-      className="btn-ghost shrink-0 inline-flex items-center gap-2 h-11 rounded-full px-5 text-[14px] bg-black/30 backdrop-blur"
+      className="shrink-0 inline-flex items-center gap-2 h-11 rounded-full px-5 text-[14px] font-medium bg-[#1a1410]/85 text-white ring-1 ring-white/60 shadow-[0_8px_24px_-6px_rgba(0,0,0,.6)] backdrop-blur-sm hover:bg-[#1a1410] transition-colors"
     >
       {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
       {muted ? (locale === "en" ? "Sound on" : "הפעלת קול") : (locale === "en" ? "Mute" : "השתקה")}
