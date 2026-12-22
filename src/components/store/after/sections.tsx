@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Settings } from "@/lib/types";
 import { money } from "@/lib/format";
 import { afterDicts } from "@/lib/i18n/after";
-import { PLATE_COOKIE, PLATE_DEFAULT } from "@/lib/theme";
+import type { B2BLayout } from "@/lib/theme";
 import type { LocalizedProduct } from "@/lib/i18n/products";
 import { useT } from "@/lib/i18n/client";
 import { Artwork } from "../artwork";
@@ -223,20 +223,20 @@ export function StoryFull({ bare = false }: { bare?: boolean }) {
 }
 
 /* ---------- C. corporate orders ---------- */
-function savePlate(v: number) {
-  document.cookie = `${PLATE_COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`;
-}
+/** How soft the plate is: 0 = crisp dark plate, 1 = full mound. 0.35 was picked with the review slider. */
+const PLATE_SOFTNESS = 0.35;
 
 /**
- * The corporate-orders plate. A review slider morphs it from a crisp dark plate (0) into a soft
- * mound of soil (100): the edges fade into the sand behind, the top rounds like a heap,
- * and light from above plus shade below give it depth.
+ * The corporate-orders plate: a soft mound of soil. The edges fade into the sand behind, the top is
+ * gently rounded, and light from above plus shade below give it a little depth.
  */
-export function B2BBlock({ plate = PLATE_DEFAULT }: { plate?: number }) {
+export function B2BBlock({ layout = "seals" }: { layout?: B2BLayout }) {
   const a = useAfter();
-  const { locale } = useT();
-  const [v, setV] = useState(plate);
-  const t = v / 100;
+  const t = PLATE_SOFTNESS;
+  // same words as the text file, split so the question can stand on its own
+  const cut = a.b2b.sub.indexOf("?") + 1;
+  const q = a.b2b.sub.slice(0, cut).trim();
+  const answer = a.b2b.sub.slice(cut).trim();
   const fx = `${(t * 9).toFixed(1)}%`;
   const fy = `${(t * 14).toFixed(1)}%`;
   const mask = t > 0
@@ -257,43 +257,82 @@ export function B2BBlock({ plate = PLATE_DEFAULT }: { plate?: number }) {
 
   return (
     <div id="b2b" className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 pt-24 md:pt-36">
-      {/* review control: decide how much the plate melts into the sand */}
-      <label className="mb-4 inline-flex items-center gap-3 rounded-full bg-white/90 px-4 h-10 text-[12.5px] text-[#1d2633] shadow-[0_6px_20px_-8px_rgba(0,0,0,.35)] ring-1 ring-black/5">
-        <span className="font-semibold whitespace-nowrap">{locale === "en" ? "Blend into the sand" : "מעבר לרקע"}</span>
-        <input
-          type="range" min={0} max={100} step={5} value={v}
-          onChange={(e) => { const n = Number(e.target.value); setV(n); savePlate(n); }}
-          className="w-32 sm:w-44 accent-[#a07832]"
-          aria-label={locale === "en" ? "How much the corporate section blends into the sand" : "כמה הרקע של הרכישה המוסדית נמזג בחול"}
-        />
-        <span className="w-8 tabular-nums text-[#6b7685]">{v}</span>
-      </label>
-
       <Reveal>
         <div className="relative overflow-hidden bg-[#2b1f17] text-[#efe6d4] transition-[border-radius] duration-300" style={plateStyle}>
           <div aria-hidden className="absolute inset-0 bg-[url('/textures/furrow.webp')] bg-cover bg-center" style={{ opacity: 0.16 + 0.34 * t }} />
           {/* light falling on the top of the heap */}
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_62%_42%_at_50%_6%,rgba(255,228,180,.28),transparent_70%)]" style={{ opacity: t }} />
           <div aria-hidden className="sand-grains" style={{ opacity: 0.5 * t }} />
-          <div aria-hidden className="absolute inset-3 md:inset-4 border border-[#c9a25e]/40 pointer-events-none" style={{ opacity: 1 - t }} />
           <div className="relative text-center">
             <h2 className="font-display text-[2.6rem] leading-[1.08] md:text-[5rem] text-[#e6cc94] drop-shadow-[0_2px_12px_rgba(0,0,0,.45)]">{a.b2b.title}</h2>
-            <p className="mx-auto mt-7 max-w-[56ch] text-[1.08rem] md:text-[1.25rem] leading-[1.85] text-[#efe6d4]/90">{a.b2b.sub}</p>
           </div>
-          <dl className="relative mt-12 grid md:grid-cols-3 gap-8 md:gap-10">
-            {a.b2b.perks.map(([title, d]) => (
-              <div key={title} className="text-center md:text-start">
-                <dt className="font-serif text-[1.4rem] text-[#e6cc94]">{title}</dt>
-                <dd className="mt-2 text-[#efe6d4]/80 leading-7">{d}</dd>
-              </div>
-            ))}
-          </dl>
+          {layout === "simple" ? <B2BSimple q={q} answer={answer} perks={a.b2b.perks} /> : <B2BSeals q={q} answer={answer} perks={a.b2b.perks} />}
         </div>
       </Reveal>
       <Reveal className="relative mx-auto -mt-6 md:-mt-10 max-w-3xl bg-white/90 backdrop-blur ring-1 ring-black/5 shadow-[0_30px_60px_-30px_rgba(43,31,23,.45)] p-6 md:p-10 text-parchment">
         <B2BForm labels={a.b2b.form} light />
       </Reveal>
     </div>
+  );
+}
+
+/* The two ways to lay out the question and the three benefits (picked in the review dock). */
+
+/** Version A, simple: the question on its own line, the answer under it, the benefits as three framed tags. */
+function B2BSimple({ q, answer, perks }: { q: string; answer: string; perks: [string, string][] }) {
+  return (
+    <>
+      <div className="relative mx-auto mt-8 max-w-[44ch] text-center">
+        <p className="font-serif text-[1.45rem] leading-[1.5] md:text-[1.9rem] text-[#e6cc94]">{q}</p>
+        <div className="mx-auto my-5 h-px w-16 bg-[#c9a25e]/60" aria-hidden />
+        <p className="text-[1.05rem] md:text-[1.2rem] leading-[1.85] text-[#efe6d4]/90">{answer}</p>
+      </div>
+      <dl className="relative mt-12 grid md:grid-cols-3 gap-4 md:gap-5">
+        {perks.map(([title, d]) => (
+          <div key={title} className="rounded-2xl bg-[#efe6d4]/[.07] ring-1 ring-[#c9a25e]/35 px-5 py-5 text-center backdrop-blur-[2px]">
+            <dt className="inline-flex items-center gap-2 font-serif text-[1.3rem] text-[#e6cc94]">
+              <span className="w-2 h-2 rotate-45 bg-[#c9a25e]" aria-hidden />
+              {title.replace(/:$/, "")}
+            </dt>
+            <dd className="mt-2 text-[#efe6d4]/85 leading-7">{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+/**
+ * Version B, infographic: the question in a speech bubble with the answer beneath it; the benefits as
+ * three sand-gold seals joined by a dotted thread (no icons, just shape and type).
+ */
+function B2BSeals({ q, answer, perks }: { q: string; answer: string; perks: [string, string][] }) {
+  return (
+    <>
+      <div className="relative mx-auto mt-9 max-w-[40ch] text-center">
+        <div className="relative inline-block rounded-[1.6rem] bg-[#efe6d4] text-[#2b1f17] px-6 py-4 md:px-8 md:py-5 shadow-[0_14px_30px_-12px_rgba(0,0,0,.6)]">
+          <p className="font-serif text-[1.3rem] leading-[1.5] md:text-[1.7rem]">{q}</p>
+          {/* the bubble's tail, pointing at the answer */}
+          <span aria-hidden className="absolute left-1/2 -bottom-3 -translate-x-1/2 w-6 h-6 rotate-45 bg-[#efe6d4] rounded-sm" />
+        </div>
+        <p className="mt-8 text-[1.05rem] md:text-[1.2rem] leading-[1.85] text-[#efe6d4]/90">{answer}</p>
+      </div>
+      <ol className="relative mt-14 grid md:grid-cols-3 gap-10 md:gap-6">
+        {/* dotted thread through the three seals */}
+        <span aria-hidden className="hidden md:block absolute top-[3.25rem] inset-x-[16%] border-t-2 border-dotted border-[#c9a25e]/55" />
+        <span aria-hidden className="md:hidden absolute top-12 bottom-12 left-1/2 border-s-2 border-dotted border-[#c9a25e]/45" />
+        {perks.map(([title, d]) => (
+          <li key={title} className="relative flex flex-col items-center text-center">
+            <span className="relative grid place-items-center w-[6.5rem] h-[6.5rem] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f3dfae,#c9a25e_55%,#8c6a34)] p-[5px] shadow-[0_10px_24px_-8px_rgba(0,0,0,.7),inset_0_2px_3px_rgba(255,255,255,.5)]">
+              <span className="grid place-items-center w-full h-full rounded-full bg-[#2b1f17] ring-1 ring-[#f3dfae]/40 px-2">
+                <span className="font-serif text-[1.02rem] leading-tight text-[#e6cc94]">{title.replace(/:$/, "")}</span>
+              </span>
+            </span>
+            <p className="relative mt-4 max-w-[26ch] rounded-xl bg-[#2b1f17]/70 px-3 py-1 text-[#efe6d4]/90 leading-7">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 

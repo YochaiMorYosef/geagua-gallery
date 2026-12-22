@@ -9,9 +9,11 @@ export type Version = "before" | "after";
 export const VERSION_COOKIE = "gg_ver";
 export const isVersion = (v: unknown): v is Version => v === "before" || v === "after";
 
-/** Review slider for the corporate-orders plate: 0 = crisp dark plate, 100 = soft mound of soil melting into the page. */
-export const PLATE_COOKIE = "gg_plate";
-export const PLATE_DEFAULT = 70;
+
+/** Corporate-orders layout (same words): "simple" = question + framed tags, "seals" = speech bubble + gold seals. */
+export type B2BLayout = "simple" | "seals";
+export const B2B_COOKIE = "gg_b2b";
+export const isB2BLayout = (v: unknown): v is B2BLayout => v === "simple" || v === "seals";
 
 /** Heading-font options for the client to compare. "classic" = what the site shipped with. */
 export const FONT_COOKIE = "gg_font";

@@ -44,7 +44,7 @@ export default async function Home() {
 
             {/* C. corporate orders + Q&A + contact, on Kfar Aza soil */}
             <SandSection tex={SAND.aza} veil={0.8} flow={flow}>
-              <B2BBlock plate={view.plate} />
+              <B2BBlock layout={view.b2b} />
               <FaqBlock settings={settings} />
               <ContactBlock settings={settings} />
             </SandSection>

@@ -1,11 +1,11 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { Palette, Type, X } from "lucide-react";
+import { Landmark, Palette, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
-  type BodyFontId, type Concept, type FontId, type Version,
+  B2B_COOKIE, BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
+  type B2BLayout, type BodyFontId, type Concept, type FontId, type Version,
 } from "@/lib/theme";
 import { useT } from "@/lib/i18n/client";
 
@@ -28,7 +28,7 @@ type Panel = "font" | "concept" | null;
  * Review controls for the client, bottom corner of the site:
  * before/after switch, heading & body font picker, and (in "before") the three concepts.
  */
-export function ReviewDock({ version, concept, font, body }: { version: Version; concept: Concept; font: FontId; body: BodyFontId }) {
+export function ReviewDock({ version, b2b, concept, font, body }: { version: Version; b2b: B2BLayout; concept: Concept; font: FontId; body: BodyFontId }) {
   const { locale } = useT();
   const en = locale === "en";
   const router = useRouter();
@@ -66,6 +66,12 @@ export function ReviewDock({ version, concept, font, body }: { version: Version;
   };
   const pickFont = (id: FontId) => { setF(id); apply(FONT_COOKIE, id, "font"); };
   const pickBody = (id: BodyFontId) => { setB(id); apply(BODY_COOKIE, id, "body"); };
+  // corporate-orders layout: flips between the two versions and jumps to that part of the page
+  const flipB2B = () => {
+    apply(B2B_COOKIE, b2b === "simple" ? "seals" : "simple");
+    router.refresh();
+    document.getElementById("b2b")?.scrollIntoView({ behavior: "smooth" });
+  };
   const pickConcept = (id: Concept) => { setC(id); apply(THEME_COOKIE, id, "theme"); router.refresh(); };
 
   const pill = "inline-flex items-center gap-1.5 h-10 rounded-full px-3.5 bg-white text-[#1d2633] text-[13px] font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] ring-1 ring-black/5";
@@ -146,6 +152,12 @@ export function ReviewDock({ version, concept, font, body }: { version: Version;
           {panel === "font" ? <X size={15} /> : <Type size={15} />}
           {en ? "Font" : "גופן"}
         </button>
+        {version === "after" && (
+          <button onClick={flipB2B} className={pill} title={en ? "Switch the corporate-orders layout" : "החלפת תצוגת הרכישה המוסדית"}>
+            <Landmark size={15} />
+            {en ? `Corporate ${b2b === "simple" ? "A" : "B"}` : `מוסדי ${b2b === "simple" ? "א׳" : "ב׳"}`}
+          </button>
+        )}
         {version === "before" && (
           <button onClick={() => setPanel(panel === "concept" ? null : "concept")} aria-expanded={panel === "concept"} className={pill}>
             {panel === "concept" ? <X size={15} /> : <Palette size={15} />}
