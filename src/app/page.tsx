@@ -21,27 +21,29 @@ export default async function Home() {
   const [products, settings, locale, view] = await Promise.all([r.listProducts(), r.getSettings(), getLocale(), getView()]);
   const items = products.map((p) => localizeProduct(p, locale));
 
-  if (view.version === "after")
+  if (view.version === "after") {
+    const flow = view.style === "b";
     return (
       <div className="bg-night">
         <StoreShell products={products} settings={settings} locale={locale} view={view}>
-          <main>
+          {/* style B: one stacking context so neighbouring sands can melt into each other */}
+          <main className={flow ? "relative isolate overflow-clip" : undefined}>
             {/* A. film + opening text, on Jerusalem sand */}
             <VideoFeature bare />
-            <SandSection tex={SAND.jerusalem} veil={0.66}>
+            <SandSection tex={SAND.jerusalem} veil={0.66} flow={flow}>
               <OpeningText />
             </SandSection>
 
             {/* B. the collection, on Gush Katif sand */}
-            <SandSection id="collection" tex={SAND.katif} veil={0.72} className="pb-28 md:pb-36">
+            <SandSection id="collection" tex={SAND.katif} veil={0.72} flow={flow} className="pb-28 md:pb-36">
               <CollectionHead />
               {items.map((p, i) => <ProductStack key={p.id} product={p} last={i === items.length - 1} />)}
             </SandSection>
 
-            <StoryFull />
+            <StoryFull bare={flow} />
 
             {/* C. corporate orders + Q&A + contact, on Kfar Aza soil */}
-            <SandSection tex={SAND.aza} veil={0.8}>
+            <SandSection tex={SAND.aza} veil={0.8} flow={flow}>
               <B2BBlock />
               <FaqBlock settings={settings} />
               <ContactBlock settings={settings} />
@@ -52,6 +54,7 @@ export default async function Home() {
         </StoreShell>
       </div>
     );
+  }
 
   return (
     <div className="bg-night">

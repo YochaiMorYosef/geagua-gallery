@@ -39,23 +39,34 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
  * A part of the page that sits on its own sand. The photo stays pinned behind the content while
  * the part scrolls by; when the part comes into view it drifts back from close up and settles.
  * A veil in the page colour keeps the text easy to read.
+ *
+ * flow (style B): the sand reaches past the part's edges and fades out, so two sands melt into each
+ * other at the seam; after settling it keeps breathing – a slow drift, a passing breeze of light and
+ * a few drifting grains. Needs a parent with `relative isolate overflow-clip` (see page.tsx).
  */
-export function SandSection({ tex, veil = 0.7, id, className = "", children }: { tex: string; veil?: number; id?: string; className?: string; children: React.ReactNode }) {
+export function SandSection({ tex, veil = 0.7, id, className = "", flow = false, children }: { tex: string; veil?: number; id?: string; className?: string; flow?: boolean; children: React.ReactNode }) {
   const reduce = useReducedMotion();
   return (
-    <section id={id} className={`relative isolate scroll-mt-24 ${className}`}>
-      <div aria-hidden className="absolute inset-0 -z-10">
+    <section id={id} className={`relative ${flow ? "" : "isolate"} scroll-mt-24 ${className}`}>
+      <div aria-hidden className={`absolute inset-x-0 -z-10 ${flow ? "sand-feather" : "inset-y-0"}`}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <motion.div
-            className="absolute inset-0 bg-cover bg-center will-change-transform"
-            style={{ backgroundImage: `url(${tex})` }}
+            className="absolute inset-0 will-change-transform"
             initial={reduce ? false : { scale: 1.2, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: flow ? 0.05 : 0.2 }}
             transition={{ duration: 2.6, ease }}
-          />
+          >
+            <div className={`absolute bg-cover bg-center ${flow ? "-inset-[5%] sand-drift" : "inset-0"}`} style={{ backgroundImage: `url(${tex})` }} />
+          </motion.div>
           <div className="absolute inset-0" style={{ background: `color-mix(in srgb, var(--color-night) ${Math.round(veil * 100)}%, transparent)` }} />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,color-mix(in_srgb,var(--color-night)_55%,transparent),transparent_80%)]" />
+          {flow && (
+            <>
+              <div className="sand-wind" />
+              <div className="sand-grains" />
+            </>
+          )}
         </div>
       </div>
       {children}
@@ -192,10 +203,11 @@ function StockLine({ available }: { available: number }) {
 }
 
 /* ---------- story ---------- */
-export function StoryFull() {
+export function StoryFull({ bare = false }: { bare?: boolean }) {
   const a = useAfter();
   return (
-    <section id="story" className="relative bg-night-2 text-parchment scroll-mt-24 border-y border-gold/15">
+    // bare (style B): no band of its own, so the sands on both sides fade softly into it
+    <section id="story" className={`relative text-parchment scroll-mt-24 ${bare ? "" : "bg-night-2 border-y border-gold/15"}`}>
       <div className="mx-auto max-w-3xl px-6 py-24 md:py-36">
         <Reveal className="text-center">
           <h2 className="font-display text-[2.8rem] md:text-[4.8rem] leading-[1.05]">{a.story.title}</h2>

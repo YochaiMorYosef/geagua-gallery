@@ -217,3 +217,46 @@ html[data-body="rubik"] { --font-sans: "Rubik Variable", "Heebo Variable", syste
 /* the open mobile menu covers everything, review dock included */
 .menu-open .review-dock { display: none; }
 .form-focus .review-dock, .form-focus .wa-fab { opacity: 0; pointer-events: none; }
+
+/* ---------- AFTER style B: flowing sand ----------
+   The backdrop reaches 26vh past its part and fades, so neighbouring sands cross-fade at the seam. */
+.sand-feather {
+  top: -26vh; bottom: -26vh;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26vh, #000 calc(100% - 26vh), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 26vh, #000 calc(100% - 26vh), transparent);
+}
+/* after the entrance settles, the sand keeps breathing: a slow drift that never quite stops */
+@keyframes sand-drift {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  35% { transform: scale(1.05) translate3d(-1.4%, -0.8%, 0); }
+  70% { transform: scale(1.025) translate3d(1.1%, 0.7%, 0); }
+  100% { transform: scale(1.06) translate3d(0.4%, -1.1%, 0); }
+}
+.sand-drift { animation: sand-drift 30s ease-in-out 3s infinite alternate; will-change: transform; }
+/* a breeze of warm light crossing the sand every few seconds */
+@keyframes sand-wind {
+  0% { transform: translateX(-130%) skewX(-12deg); opacity: 0; }
+  8% { opacity: 1; }
+  38% { transform: translateX(130%) skewX(-12deg); opacity: 0; }
+  100% { transform: translateX(130%) skewX(-12deg); opacity: 0; }
+}
+.sand-wind {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 244, 218, .55) 50%, transparent 68%);
+  mix-blend-mode: soft-light;
+  animation: sand-wind 11s ease-in-out 5s infinite;
+}
+/* a few fine grains drifting on the wind */
+@keyframes sand-grains {
+  from { background-position: 0 0, 40px 70px; }
+  to { background-position: -360px 120px, -280px 230px; }
+}
+.sand-grains {
+  position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(circle, rgba(140, 100, 45, .45) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 248, 230, .8) 0 .9px, transparent 1.5px);
+  background-size: 180px 140px, 260px 210px;
+  animation: sand-grains 26s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .sand-drift, .sand-wind, .sand-grains { animation: none; } .sand-wind { display: none; } }
