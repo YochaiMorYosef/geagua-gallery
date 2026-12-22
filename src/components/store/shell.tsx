@@ -5,10 +5,10 @@ import { LocaleProvider } from "@/lib/i18n/client";
 import { CatalogProvider } from "./catalog-context";
 import { Header } from "./header";
 import { ReviewDock } from "./review-dock";
-import type { AfterStyle, BodyFontId, Concept, FontId, Version } from "@/lib/theme";
+import type { BodyFontId, Concept, FontId, Version } from "@/lib/theme";
 import { CartDrawer, MobileCartBar } from "./cart-drawer";
 
-export type ShellView = { version: Version; savedConcept: Concept; style: AfterStyle; fonts: { display: FontId; body: BodyFontId } };
+export type ShellView = { version: Version; savedConcept: Concept; fonts: { display: FontId; body: BodyFontId } };
 
 export function StoreShell({ products, settings, locale, view, children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; view?: ShellView; children: React.ReactNode; minimal?: boolean }) {
   const settingsL = locale === "en" ? { ...settings, announcement: "First numbered edition • Launch prices on pre-order", pickupLabel: "Self pickup from Moshav Shuva (by appointment)" } : settings;
@@ -20,7 +20,7 @@ export function StoreShell({ products, settings, locale, view, children, minimal
         {children}
         <CartDrawer />
         {!minimal && <MobileCartBar />}
-        {!minimal && view && <ReviewDock version={view.version} style={view.style} concept={view.savedConcept} font={view.fonts.display} body={view.fonts.body} />}
+        {!minimal && view && <ReviewDock version={view.version} concept={view.savedConcept} font={view.fonts.display} body={view.fonts.body} />}
       </CatalogProvider>
     </LocaleProvider>
   );

@@ -1,11 +1,11 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { Palette, Sparkles, Type, X } from "lucide-react";
+import { Palette, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, STYLE_COOKIE, THEME_COOKIE, VERSION_COOKIE,
-  type AfterStyle, type BodyFontId, type Concept, type FontId, type Version,
+  BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
+  type BodyFontId, type Concept, type FontId, type Version,
 } from "@/lib/theme";
 import { useT } from "@/lib/i18n/client";
 
@@ -21,18 +21,14 @@ function apply(cookie: string, value: string, attr?: "font" | "body" | "theme") 
   if (attr) document.documentElement.dataset[attr] = value;
 }
 
-type Panel = "font" | "concept" | "style" | null;
+type Panel = "font" | "concept" | null;
 
-const STYLES: { id: AfterStyle; he: string; en: string; sub: string; subEn: string }[] = [
-  { id: "a", he: "סגנון א׳ · חלקים נפרדים", en: "Style A · Separate parts", sub: "כל חול בחלק משלו, הרקע נח אחרי הכניסה", subEn: "Each sand in its own part, still after it settles" },
-  { id: "b", he: "סגנון ב׳ · חול זורם", en: "Style B · Flowing sand", sub: "החולות נמזגים זה בזה, ותנועה עדינה כמו בטבע", subEn: "Sands melt into each other, with gentle natural motion" },
-];
 
 /**
  * Review controls for the client, bottom corner of the site:
  * before/after switch, heading & body font picker, and (in "before") the three concepts.
  */
-export function ReviewDock({ version, style, concept, font, body }: { version: Version; style: AfterStyle; concept: Concept; font: FontId; body: BodyFontId }) {
+export function ReviewDock({ version, concept, font, body }: { version: Version; concept: Concept; font: FontId; body: BodyFontId }) {
   const { locale } = useT();
   const en = locale === "en";
   const router = useRouter();
@@ -70,7 +66,6 @@ export function ReviewDock({ version, style, concept, font, body }: { version: V
   };
   const pickFont = (id: FontId) => { setF(id); apply(FONT_COOKIE, id, "font"); };
   const pickBody = (id: BodyFontId) => { setB(id); apply(BODY_COOKIE, id, "body"); };
-  const pickStyle = (id: AfterStyle) => { if (id === style) return; apply(STYLE_COOKIE, id); setPanel(null); router.refresh(); };
   const pickConcept = (id: Concept) => { setC(id); apply(THEME_COOKIE, id, "theme"); router.refresh(); };
 
   const pill = "inline-flex items-center gap-1.5 h-10 rounded-full px-3.5 bg-white text-[#1d2633] text-[13px] font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] ring-1 ring-black/5";
@@ -89,22 +84,7 @@ export function ReviewDock({ version, style, concept, font, body }: { version: V
             role="dialog"
             aria-label={panel === "font" ? (en ? "Choose fonts" : "בחירת גופן") : (en ? "Choose a design concept" : "בחירת קונספט")}
           >
-            {panel === "style" ? (
-              <>
-                <div className="px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685]">{en ? "Design style (same text)" : "סגנון עיצוב (אותו טקסט)"}</div>
-                {STYLES.map((o) => (
-                  <button key={o.id} onClick={() => pickStyle(o.id)} aria-pressed={style === o.id}
-                    className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors ${style === o.id ? "bg-[#f3efe7]" : "hover:bg-[#f6f6f6]"}`}>
-                    <span className={`w-10 h-10 shrink-0 rounded-lg bg-cover bg-center ring-1 ring-black/10 ${o.id === "b" ? "[mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" : ""}`} style={{ backgroundImage: "url(/textures/shore-sm.webp)" }} />
-                    <span className="flex-1">
-                      <span className="block text-[14.5px] font-semibold">{en ? o.en : o.he}</span>
-                      <span className="block text-[12px] text-[#6b7685]">{en ? o.subEn : o.sub}</span>
-                    </span>
-                    {style === o.id && <span className="w-2 h-2 shrink-0 rounded-full bg-[#e0782f]" />}
-                  </button>
-                ))}
-              </>
-            ) : panel === "font" ? (
+            {panel === "font" ? (
               <>
                 <div className="px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685]">{en ? "Headings font" : "גופן לכותרות"}</div>
                 {FONTS.map((o) => (
@@ -166,12 +146,6 @@ export function ReviewDock({ version, style, concept, font, body }: { version: V
           {panel === "font" ? <X size={15} /> : <Type size={15} />}
           {en ? "Font" : "גופן"}
         </button>
-        {version === "after" && (
-          <button onClick={() => setPanel(panel === "style" ? null : "style")} aria-expanded={panel === "style"} className={pill}>
-            {panel === "style" ? <X size={15} /> : <Sparkles size={15} />}
-            {en ? `Style ${style.toUpperCase()}` : `סגנון ${style === "a" ? "א׳" : "ב׳"}`}
-          </button>
-        )}
         {version === "before" && (
           <button onClick={() => setPanel(panel === "concept" ? null : "concept")} aria-expanded={panel === "concept"} className={pill}>
             {panel === "concept" ? <X size={15} /> : <Palette size={15} />}

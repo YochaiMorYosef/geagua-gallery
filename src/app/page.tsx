@@ -22,7 +22,7 @@ export default async function Home() {
   const items = products.map((p) => localizeProduct(p, locale));
 
   if (view.version === "after") {
-    const flow = view.style === "b";
+    const flow = true; // flowing sand (was "style B"; the alternative was dropped)
     return (
       <div className="bg-night">
         <StoreShell products={products} settings={settings} locale={locale} view={view}>
@@ -44,7 +44,7 @@ export default async function Home() {
 
             {/* C. corporate orders + Q&A + contact, on Kfar Aza soil */}
             <SandSection tex={SAND.aza} veil={0.8} flow={flow}>
-              <B2BBlock />
+              <B2BBlock plate={view.plate} />
               <FaqBlock settings={settings} />
               <ContactBlock settings={settings} />
             </SandSection>

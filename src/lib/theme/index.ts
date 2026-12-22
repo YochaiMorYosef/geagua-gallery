@@ -9,10 +9,9 @@ export type Version = "before" | "after";
 export const VERSION_COOKIE = "gg_ver";
 export const isVersion = (v: unknown): v is Version => v === "before" || v === "after";
 
-/** Design style of the "after" version (same text): "a" = clean cuts between sands, "b" = flowing sand with living motion. */
-export type AfterStyle = "a" | "b";
-export const STYLE_COOKIE = "gg_style";
-export const isAfterStyle = (v: unknown): v is AfterStyle => v === "a" || v === "b";
+/** Review slider for the corporate-orders plate: 0 = crisp dark plate, 100 = soft mound of soil melting into the page. */
+export const PLATE_COOKIE = "gg_plate";
+export const PLATE_DEFAULT = 70;
 
 /** Heading-font options for the client to compare. "classic" = what the site shipped with. */
 export const FONT_COOKIE = "gg_font";

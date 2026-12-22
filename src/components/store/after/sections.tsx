@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Settings } from "@/lib/types";
 import { money } from "@/lib/format";
 import { afterDicts } from "@/lib/i18n/after";
+import { PLATE_COOKIE, PLATE_DEFAULT } from "@/lib/theme";
 import type { LocalizedProduct } from "@/lib/i18n/products";
 import { useT } from "@/lib/i18n/client";
 import { Artwork } from "../artwork";
@@ -222,24 +223,68 @@ export function StoryFull({ bare = false }: { bare?: boolean }) {
 }
 
 /* ---------- C. corporate orders ---------- */
-export function B2BBlock() {
+function savePlate(v: number) {
+  document.cookie = `${PLATE_COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/**
+ * The corporate-orders plate. A review slider morphs it from a crisp dark plate (0) into a soft
+ * mound of soil (100): the edges fade into the sand behind, the top rounds like a heap,
+ * and light from above plus shade below give it depth.
+ */
+export function B2BBlock({ plate = PLATE_DEFAULT }: { plate?: number }) {
   const a = useAfter();
+  const { locale } = useT();
+  const [v, setV] = useState(plate);
+  const t = v / 100;
+  const fx = `${(t * 9).toFixed(1)}%`;
+  const fy = `${(t * 14).toFixed(1)}%`;
+  const mask = t > 0
+    ? `linear-gradient(to right, transparent, #000 ${fx}, #000 calc(100% - ${fx}), transparent), linear-gradient(to bottom, transparent, #000 ${fy}, #000 calc(100% - ${fy}), transparent)`
+    : undefined;
+  const plateStyle: React.CSSProperties = {
+    // horizontal radius follows the width, vertical stays in px: a low mound on any screen, never an arch
+    borderRadius: `${46 * t}% ${46 * t}% ${12 * t}% ${12 * t}% / min(${Math.round(190 * t)}px, ${(24 * t).toFixed(1)}vw) min(${Math.round(190 * t)}px, ${(24 * t).toFixed(1)}vw) ${Math.round(44 * t)}px ${Math.round(44 * t)}px`,
+    WebkitMaskImage: mask,
+    maskImage: mask,
+    WebkitMaskComposite: "source-in",
+    maskComposite: "intersect",
+    paddingTop: `calc(3rem + ${(t * 4).toFixed(2)}rem)`,
+    paddingBottom: `calc(3rem + ${(t * 2.5).toFixed(2)}rem)`,
+    paddingInline: `calc(clamp(1.5rem, 5vw, 4rem) + ${(t * 7).toFixed(1)}%)`,
+    boxShadow: `inset 0 ${32 * t}px ${70 * t}px rgba(255,226,170,${(0.18 * t).toFixed(3)}), inset 0 -${56 * t}px ${90 * t}px rgba(0,0,0,${(0.5 * t).toFixed(3)}), 0 40px 80px -40px rgba(43,31,23,${(0.7 * (1 - t)).toFixed(3)})`,
+  };
+
   return (
     <div id="b2b" className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 pt-24 md:pt-36">
-      {/* a dark plate so it reads as its own part of the site */}
+      {/* review control: decide how much the plate melts into the sand */}
+      <label className="mb-4 inline-flex items-center gap-3 rounded-full bg-white/90 px-4 h-10 text-[12.5px] text-[#1d2633] shadow-[0_6px_20px_-8px_rgba(0,0,0,.35)] ring-1 ring-black/5">
+        <span className="font-semibold whitespace-nowrap">{locale === "en" ? "Blend into the sand" : "מעבר לרקע"}</span>
+        <input
+          type="range" min={0} max={100} step={5} value={v}
+          onChange={(e) => { const n = Number(e.target.value); setV(n); savePlate(n); }}
+          className="w-32 sm:w-44 accent-[#a07832]"
+          aria-label={locale === "en" ? "How much the corporate section blends into the sand" : "כמה הרקע של הרכישה המוסדית נמזג בחול"}
+        />
+        <span className="w-8 tabular-nums text-[#6b7685]">{v}</span>
+      </label>
+
       <Reveal>
-        <div className="relative overflow-hidden bg-[#2b1f17] text-[#efe6d4] px-6 py-12 md:px-16 md:py-20 shadow-[0_40px_80px_-40px_rgba(43,31,23,.7)]">
-          <div aria-hidden className="absolute inset-0 opacity-[.16] bg-[url('/textures/furrow.webp')] bg-cover bg-center" />
-          <div aria-hidden className="absolute inset-3 md:inset-4 border border-[#c9a25e]/40 pointer-events-none" />
+        <div className="relative overflow-hidden bg-[#2b1f17] text-[#efe6d4] transition-[border-radius] duration-300" style={plateStyle}>
+          <div aria-hidden className="absolute inset-0 bg-[url('/textures/furrow.webp')] bg-cover bg-center" style={{ opacity: 0.16 + 0.34 * t }} />
+          {/* light falling on the top of the heap */}
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_62%_42%_at_50%_6%,rgba(255,228,180,.28),transparent_70%)]" style={{ opacity: t }} />
+          <div aria-hidden className="sand-grains" style={{ opacity: 0.5 * t }} />
+          <div aria-hidden className="absolute inset-3 md:inset-4 border border-[#c9a25e]/40 pointer-events-none" style={{ opacity: 1 - t }} />
           <div className="relative text-center">
-            <h2 className="font-display text-[2.6rem] leading-[1.08] md:text-[5rem] text-[#e6cc94]">{a.b2b.title}</h2>
-            <p className="mx-auto mt-7 max-w-[56ch] text-[1.08rem] md:text-[1.25rem] leading-[1.85] text-[#efe6d4]/85">{a.b2b.sub}</p>
+            <h2 className="font-display text-[2.6rem] leading-[1.08] md:text-[5rem] text-[#e6cc94] drop-shadow-[0_2px_12px_rgba(0,0,0,.45)]">{a.b2b.title}</h2>
+            <p className="mx-auto mt-7 max-w-[56ch] text-[1.08rem] md:text-[1.25rem] leading-[1.85] text-[#efe6d4]/90">{a.b2b.sub}</p>
           </div>
           <dl className="relative mt-12 grid md:grid-cols-3 gap-8 md:gap-10">
             {a.b2b.perks.map(([title, d]) => (
               <div key={title} className="text-center md:text-start">
                 <dt className="font-serif text-[1.4rem] text-[#e6cc94]">{title}</dt>
-                <dd className="mt-2 text-[#efe6d4]/75 leading-7">{d}</dd>
+                <dd className="mt-2 text-[#efe6d4]/80 leading-7">{d}</dd>
               </div>
             ))}
           </dl>
