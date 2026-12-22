@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { LOCALE_COOKIE, isLocale, type Locale } from "./dict";
 
 import {
-  B2B_COOKIE, BODY_COOKIE, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
-  isB2BLayout, isBodyFont, isConcept, isFont, isVersion,
+  B2B_COOKIE, BODY_COOKIE, FONT_COOKIE, THEME_COOKIE,
+  isB2BLayout, isBodyFont, isConcept, isFont,
   type B2BLayout, type BodyFontId, type Concept, type FontId, type Version,
 } from "../theme";
 
@@ -13,10 +13,9 @@ export async function getConcept(): Promise<Concept> {
   return isConcept(v) ? v : "gallery";
 }
 
-/** Default is the new version; the first design stays one click away. */
+/** The first design ("before") was retired; the site always shows the current version. */
 export async function getVersion(): Promise<Version> {
-  const v = (await cookies()).get(VERSION_COOKIE)?.value;
-  return isVersion(v) ? v : "after";
+  return "after";
 }
 
 export async function getFonts(): Promise<{ display: FontId; body: BodyFontId }> {

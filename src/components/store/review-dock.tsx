@@ -1,10 +1,10 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { Landmark, Palette, Type, X } from "lucide-react";
+import { Landmark, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  B2B_COOKIE, BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
+  B2B_COOKIE, BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE,
   type B2BLayout, type BodyFontId, type Concept, type FontId, type Version,
 } from "@/lib/theme";
 import { useT } from "@/lib/i18n/client";
@@ -57,13 +57,6 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
     return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
   }, [panel]);
 
-  const pickVersion = (v: Version) => {
-    if (v === version) return;
-    apply(VERSION_COOKIE, v);
-    setPanel(null);
-    router.refresh();
-    window.scrollTo({ top: 0 });
-  };
   const pickFont = (id: FontId) => { setF(id); apply(FONT_COOKIE, id, "font"); };
   const pickBody = (id: BodyFontId) => { setB(id); apply(BODY_COOKIE, id, "body"); };
   // corporate-orders layout: flips between the two versions and jumps to that part of the page
@@ -139,15 +132,6 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
 
       {/* on narrow phones the pills wrap upward instead of running into the WhatsApp button */}
       <div className="flex flex-wrap-reverse items-center gap-2 max-w-[calc(100vw-6.5rem)] md:max-w-none">
-        {/* before / after */}
-        <div className="inline-flex h-10 rounded-full bg-white p-1 shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] ring-1 ring-black/5" role="group" aria-label={en ? "Version" : "גרסה"}>
-          {(["before", "after"] as Version[]).map((v) => (
-            <button key={v} onClick={() => pickVersion(v)} aria-pressed={version === v}
-              className={`px-3 rounded-full text-[12.5px] font-semibold transition-colors ${version === v ? "bg-[#1d2633] text-white" : "text-[#4b5563] hover:bg-[#f3f4f6]"}`}>
-              {v === "before" ? "BEFORE" : "AFTER"}
-            </button>
-          ))}
-        </div>
         <button onClick={() => setPanel(panel === "font" ? null : "font")} aria-expanded={panel === "font"} className={pill}>
           {panel === "font" ? <X size={15} /> : <Type size={15} />}
           {en ? "Font" : "גופן"}
@@ -156,12 +140,6 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
           <button onClick={flipB2B} className={pill} title={en ? "Switch the corporate-orders layout" : "החלפת תצוגת הרכישה המוסדית"}>
             <Landmark size={15} />
             {en ? `Corporate ${b2b === "simple" ? "A" : "B"}` : `מוסדי ${b2b === "simple" ? "א׳" : "ב׳"}`}
-          </button>
-        )}
-        {version === "before" && (
-          <button onClick={() => setPanel(panel === "concept" ? null : "concept")} aria-expanded={panel === "concept"} className={pill}>
-            {panel === "concept" ? <X size={15} /> : <Palette size={15} />}
-            {en ? "Concepts" : "קונספטים"}
           </button>
         )}
       </div>
