@@ -27,7 +27,7 @@ export function Footer({ settings }: { settings: Settings }) {
 }
 
 /**
- * WhatsApp button: green, set in a rim of real sand, with light from above and a warm shadow so it
+ * WhatsApp button: green, with light from above and a warm shadow so it
  * reads slightly 3D. On desktop it waits for a little scrolling, so it never covers the film's sound button.
  */
 export function WhatsAppFab({ number }: { number: string }) {
@@ -44,10 +44,8 @@ export function WhatsAppFab({ number }: { number: string }) {
       target="_blank"
       rel="noopener"
       aria-label={t.footer.waAria}
-      className={`wa-fab group fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 w-[3.6rem] h-[3.6rem] rounded-full p-[3px] bg-[url('/textures/shore-sm.webp')] bg-cover bg-center shadow-[0_14px_28px_-10px_rgba(60,40,20,.65),0_3px_6px_rgba(60,40,20,.25)] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 ${shown ? "" : "md:opacity-0 md:pointer-events-none md:translate-y-3"}`}
+      className={`wa-fab group fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 w-14 h-14 rounded-full shadow-[0_14px_28px_-10px_rgba(60,40,20,.65),0_3px_6px_rgba(60,40,20,.25)] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 ${shown ? "" : "md:opacity-0 md:pointer-events-none md:translate-y-3"}`}
     >
-      {/* sand rim: a fine gold line on the inside edge */}
-      <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-[#a07832]/50" aria-hidden />
       <span className="relative grid w-full h-full place-items-center rounded-full text-white bg-[radial-gradient(circle_at_35%_28%,#5fe79a_0%,#25d366_42%,#14975a_100%)] shadow-[inset_0_2px_3px_rgba(255,255,255,.55),inset_0_-4px_8px_rgba(8,70,40,.45)]">
         {/* soft highlight, like light on a glazed stone */}
         <span className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[58%] h-[30%] rounded-full bg-gradient-to-b from-white/45 to-transparent" aria-hidden />
