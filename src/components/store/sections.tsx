@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
 
@@ -25,19 +26,35 @@ export function Footer({ settings }: { settings: Settings }) {
   );
 }
 
+/**
+ * WhatsApp button: green, set in a rim of real sand, with light from above and a warm shadow so it
+ * reads slightly 3D. On desktop it waits for a little scrolling, so it never covers the film's sound button.
+ */
 export function WhatsAppFab({ number }: { number: string }) {
   const { t } = useT();
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const on = () => setShown(window.scrollY > 140);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
     <a
       href={`https://wa.me/${number}?text=${encodeURIComponent(t.footer.waText)}`}
       target="_blank"
       rel="noopener"
       aria-label={t.footer.waAria}
-      className="wa-fab fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 w-13 h-13 rounded-full bg-[#25d366] text-white grid place-items-center shadow-lg hover:scale-105 transition-[opacity,transform]"
+      className={`wa-fab group fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 w-[3.6rem] h-[3.6rem] rounded-full p-[3px] bg-[url('/textures/shore-sm.webp')] bg-cover bg-center shadow-[0_14px_28px_-10px_rgba(60,40,20,.65),0_3px_6px_rgba(60,40,20,.25)] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 ${shown ? "" : "md:opacity-0 md:pointer-events-none md:translate-y-3"}`}
     >
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden>
-        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z" />
-      </svg>
+      {/* sand rim: a fine gold line on the inside edge */}
+      <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-[#a07832]/50" aria-hidden />
+      <span className="relative grid w-full h-full place-items-center rounded-full text-white bg-[radial-gradient(circle_at_35%_28%,#5fe79a_0%,#25d366_42%,#14975a_100%)] shadow-[inset_0_2px_3px_rgba(255,255,255,.55),inset_0_-4px_8px_rgba(8,70,40,.45)]">
+        {/* soft highlight, like light on a glazed stone */}
+        <span className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[58%] h-[30%] rounded-full bg-gradient-to-b from-white/45 to-transparent" aria-hidden />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden className="relative drop-shadow-[0_1px_1.5px_rgba(0,60,30,.55)] transition-transform group-hover:scale-110">
+          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z" />
+        </svg>
+      </span>
     </a>
   );
 }
