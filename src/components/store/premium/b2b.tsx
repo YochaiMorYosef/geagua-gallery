@@ -6,14 +6,17 @@ import { Reveal } from "./sections";
 
 // API values stay Hebrew; labels follow the active language.
 const MODEL_IDS: { value: string; id?: string }[] = [
-  { value: "רחמים", id: "rachamim" },
+  { value: "געגוע", id: "rachamim" },
   { value: "מקדש", id: "mikdash" },
   { value: "הלב", id: "halev" },
   { value: "התקווה", id: "hatikva" },
   { value: "משולב" },
 ];
 
-export function B2BPremium() {
+export type B2BLabels = { formTitle: string; contactName: string; phone: string; org: string; qty: string; model: string; notes: string; send: string };
+
+/** The quote-request form, shared by both versions of the page. */
+export function B2BForm({ labels, light = false }: { labels: B2BLabels; light?: boolean }) {
   const { t } = useT();
   const { products } = useCatalog();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -40,6 +43,46 @@ export function B2BPremium() {
     </label>
   );
 
+  if (state === "sent")
+    return (
+      <div className="py-20 text-center">
+        <p className="font-display text-4xl gold-text">{t.b2b.sentTitle}</p>
+        <p className="mt-4 text-parchment/65">{t.b2b.sentSub}</p>
+      </div>
+    );
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <p className={light ? "font-serif text-xl leading-8" : "font-serif text-2xl"}>{labels.formTitle}</p>
+      <div className="grid sm:grid-cols-2 gap-5">
+        {field("contactName", labels.contactName, { autoComplete: "name", required: true })}
+        {field("phone", labels.phone, { type: "tel", inputMode: "tel", autoComplete: "tel", required: true, dir: "ltr" })}
+      </div>
+      {field("organization", labels.org, { required: true })}
+      <div className="grid sm:grid-cols-2 gap-5">
+        {field("quantity", labels.qty, { type: "number", min: 1, inputMode: "numeric", required: true })}
+        <label className="block">
+          <span className="block text-[13.5px] mb-2 text-parchment/60">{labels.model}</span>
+          <select name="model" className="field-dark" defaultValue="געגוע">
+            {MODEL_IDS.map((m) => (
+              <option key={m.value} value={m.value}>{m.id ? products.find((p) => p.id === m.id)?.name ?? m.value : t.b2b.combined}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="block">
+        <span className="block text-[13.5px] mb-2 text-parchment/60">{labels.notes}</span>
+        <textarea name="notes" rows={3} className="field-dark" />
+      </label>
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      <button disabled={state === "sending"} className="btn-gold w-full h-13 rounded-sm font-medium text-[16px]">{state === "sending" ? t.b2b.sending : labels.send}</button>
+      {state === "error" && Object.keys(errors).length === 0 && <p className="text-alert text-[14px]">{t.b2b.fail}</p>}
+    </form>
+  );
+}
+
+export function B2BPremium() {
+  const { t } = useT();
   return (
     <section id="b2b" className="relative bg-night text-parchment scroll-mt-20 border-t border-parchment/5">
       <div className="absolute inset-0 spotlight opacity-60" aria-hidden />
@@ -63,39 +106,7 @@ export function B2BPremium() {
 
         <Reveal delay={0.15}>
           <div className="relative border border-gold/25 bg-night-2/80 backdrop-blur p-7 md:p-10">
-            {state === "sent" ? (
-              <div className="py-20 text-center">
-                <p className="font-display text-4xl gold-text">{t.b2b.sentTitle}</p>
-                <p className="mt-4 text-parchment/65">{t.b2b.sentSub}</p>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="space-y-5" noValidate>
-                <p className="font-serif text-2xl">{t.b2b.formTitle}</p>
-                <div className="grid sm:grid-cols-2 gap-5">
-                  {field("contactName", t.b2b.contactName, { autoComplete: "name", required: true })}
-                  {field("phone", t.b2b.phone, { type: "tel", inputMode: "tel", autoComplete: "tel", required: true, dir: "ltr" })}
-                </div>
-                {field("organization", t.b2b.org, { required: true })}
-                <div className="grid sm:grid-cols-2 gap-5">
-                  {field("quantity", t.b2b.qty, { type: "number", min: 1, inputMode: "numeric", required: true })}
-                  <label className="block">
-                    <span className="block text-[13.5px] mb-2 text-parchment/60">{t.b2b.model}</span>
-                    <select name="model" className="field-dark" defaultValue="רחמים">
-                      {MODEL_IDS.map((m) => (
-                        <option key={m.value} value={m.value}>{m.id ? products.find((p) => p.id === m.id)?.name ?? m.value : t.b2b.combined}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <label className="block">
-                  <span className="block text-[13.5px] mb-2 text-parchment/60">{t.b2b.notes}</span>
-                  <textarea name="notes" rows={3} className="field-dark" />
-                </label>
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-                <button disabled={state === "sending"} className="btn-gold w-full h-13 rounded-sm font-medium text-[16px]">{state === "sending" ? t.b2b.sending : t.b2b.send}</button>
-                {state === "error" && Object.keys(errors).length === 0 && <p className="text-alert text-[14px]">{t.b2b.fail}</p>}
-              </form>
-            )}
+            <B2BForm labels={t.b2b} />
           </div>
         </Reveal>
       </div>

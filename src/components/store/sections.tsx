@@ -9,7 +9,7 @@ export function Footer({ settings }: { settings: Settings }) {
     <footer className="site-footer bg-black text-parchment/55 pb-24 md:pb-0 border-t border-gold/15">
       <div className="mx-auto max-w-6xl px-5 py-12 flex flex-col md:flex-row gap-6 md:items-center md:justify-between text-[14px]">
         <div>
-          <div className="font-display text-3xl gold-text">{locale === "en" ? "Geagua Gallery" : "גלריית געגוע"}</div>
+          <div className="font-display text-3xl gold-text">{locale === "en" ? "Gaagua Gallery" : "גלריית געגוע"}</div>
           <div className="mt-1">{t.footer.rights}</div>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

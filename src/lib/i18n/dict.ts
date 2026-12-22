@@ -50,7 +50,7 @@ const he = {
     paras: [
       "הכל התחיל כמתנה לאדם יקר ואהוב, בכיר במערכת הביטחון. רציתי להעניק לו יצירה בעלת משמעות עמוקה, כזו שתהיה עבורו זיכרון חי והוקרה על גודל השליחות שהוא נושא על כתפיו.",
       "כתושב העוטף ממושב שובה, אחרי חודשים ארוכים של פינוי, היה לי ברור שהיצירה חייבת לחבר בין שני קצוות: הכאב על החורבן שעברנו, והחיבור השורשי והבלתי ניתן לניתוק שלנו לארץ ישראל.",
-      "כך נולד דגם ׳רחמים׳. החול מכפר עזה, מגוש קטיף ומירושלים מספר סיפור שלם, של שרשרת אחת.",
+      "כך נולד דגם ׳געגוע׳. החול מכפר עזה, מגוש קטיף ומירושלים מספר סיפור שלם, של שרשרת אחת.",
     ],
     chain: [
       { k: "חורבן בית המקדש", d: "הגעגוע הראשון, שמלווה את העם אלפי שנים." },
@@ -167,7 +167,7 @@ const en: Dict = {
     paras: [
       "It all began as a gift for someone dear to me, a senior figure in Israel's security establishment. I wanted to give him a piece with deep meaning, a living memory and a tribute to the weight of the mission he carries.",
       "As a resident of the Gaza border region, from Moshav Shuva, after long months of evacuation it was clear to me that the piece had to bridge two ends: the pain of the destruction we lived through, and our deep, unbreakable bond with the Land of Israel.",
-      "That is how the ‘Rachamim’ design was born. The sand from Kfar Aza, Gush Katif and Jerusalem tells one whole story, a single chain.",
+      "That is how the ‘Ga'agua’ design was born. The sand from Kfar Aza, Gush Katif and Jerusalem tells one whole story, a single chain.",
     ],
     chain: [
       { k: "The destruction of the Temple", d: "The first longing, carried by our people for thousands of years." },
@@ -175,7 +175,7 @@ const en: Dict = {
       { k: "Simchat Torah 5784", d: "The heartbreak of October 7th on the Gaza border, in Kfar Aza and Moshav Shuva." },
       { k: "“With great mercies will I gather thee”", d: "The faith that the best is still ahead.", hope: true },
     ],
-    videoTitle: "Video: the Geagua Gallery story",
+    videoTitle: "Video: the Gaagua Gallery story",
     videoPlaceholder: "Video coming soon",
   },
   b2b: {
@@ -197,14 +197,14 @@ const en: Dict = {
   faq: {
     title: "Questions & answers",
     items: (lead, free) => [
-      { q: "Who is behind Geagua Gallery?", a: "I'm Avishai Cohen, an artist and entrepreneur, 40, a Breslov Hasid, married and a father of four, living in Moshav Shuva on the Gaza border. Since October 7th I have felt a deep connection and a strong longing for the Land, its soil and the holy city of Jerusalem. These feelings accompany me in prayer and in the studio, and these pieces express a love for the Land and faith in the good that is yet to come." },
+      { q: "Who is behind Gaagua Gallery?", a: "I'm Avishai Cohen, an artist and entrepreneur, 40, a Breslov Hasid, married and a father of four, living in Moshav Shuva on the Gaza border. Since October 7th I have felt a deep connection and a strong longing for the Land, its soil and the holy city of Jerusalem. These feelings accompany me in prayer and in the studio, and these pieces express a love for the Land and faith in the good that is yet to come." },
       { q: "How long until I receive my order?", a: `We are launching the first series as a pre-order. Every piece is assembled and framed by hand especially for you, so delivery takes up to ${lead} business days. Orders of ${free} pieces or more ship free by courier to your door.` },
       { q: "How can I know the sand really comes from these places?", a: "An excellent and important question. No lab test can produce a geographic “ID” for sand, so this is where our trust comes in. As someone for whom honesty and truth light the way, I personally guarantee that all the sand you receive was gathered by me at these sites, as God is my witness." },
       { q: "The piece includes glass vials. How is it protected in shipping?", a: "Each piece is carefully packed in protective packaging made for deep frames and glass vials, and is shipped fully insured to arrive safely at your door." },
       { q: "How do I pay?", a: "Payment is fully secured through Grow (Morning) under the business name “Esev Bar”. A tax invoice/receipt is emailed to you automatically." },
     ],
   },
-  footer: { rights: "© All rights reserved to Avishai Cohen – Geagua Gallery, Israel 2026", whatsapp: "WhatsApp", terms: "Terms & returns", a11y: "Accessibility", waAria: "Chat on WhatsApp", waText: "Hello, I'd love to hear more about the Geagua Gallery pieces" },
+  footer: { rights: "© All rights reserved to Avishai Cohen – Gaagua Gallery, Israel 2026", whatsapp: "WhatsApp", terms: "Terms & returns", a11y: "Accessibility", waAria: "Chat on WhatsApp", waText: "Hello, I'd love to hear more about the Gaagua Gallery pieces" },
   cart: {
     title: "My cart", close: "Close cart", empty: "Your cart is empty", emptySub: "Choose a piece from the collection and it will wait for you here.", toCollection: "To the collection",
     remove: (n) => `Remove ${n}`, model: (n) => n, onlyLeft: (n) => `Only ${n} left. Please update the quantity.`,

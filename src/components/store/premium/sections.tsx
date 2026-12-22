@@ -150,7 +150,7 @@ const YT_SRC =
   `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&mute=1&loop=1&playlist=${YT_ID}` +
   "&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1";
 
-export function VideoFeature() {
+export function VideoFeature({ bare = false }: { bare?: boolean } = {}) {
   const { t, locale } = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -193,8 +193,8 @@ export function VideoFeature() {
   };
 
   return (
-    <section id="film" className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
-      <div ref={box} className="relative w-full overflow-hidden aspect-video md:aspect-auto md:h-[100svh] bg-night">
+    <section id={bare ? "top" : "film"} className="relative bg-black text-parchment overflow-hidden scroll-mt-20" aria-label={t.story.videoTitle}>
+      <div ref={box} className={`relative w-full overflow-hidden aspect-video md:aspect-auto bg-night ${bare ? "md:h-[calc(100svh-6.5rem)]" : "md:h-[100svh]"}`}>
         {/* the iframe is sized to always cover the box (16:9), and is not clickable so YouTube's overlays never show */}
         <iframe
           ref={frame}
@@ -210,10 +210,15 @@ export function VideoFeature() {
           style={{ backgroundImage: `url(https://i.ytimg.com/vi/${YT_ID}/hqdefault.jpg)` }} />
         {/* cinematic vignette + fade into the page */}
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,.55))]" aria-hidden />
-        <div className="hidden md:block absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-night to-transparent" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-24 md:h-56 pointer-events-none bg-gradient-to-t from-night via-night/60 to-transparent" aria-hidden />
+        {!bare && <div className="hidden md:block absolute inset-x-0 top-0 h-32 pointer-events-none bg-gradient-to-b from-night to-transparent" aria-hidden />}
+        <div className={`absolute inset-x-0 bottom-0 pointer-events-none bg-gradient-to-t from-night to-transparent ${bare ? "h-10 md:h-24 via-transparent" : "h-24 md:h-56 via-night/60"}`} aria-hidden />
 
-        <div className="hidden md:flex absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-6 pb-16 flex-wrap items-end justify-between gap-6">
+        {bare && (
+          <div className="absolute bottom-3 md:bottom-8 end-3 md:end-8">
+            <SoundButton muted={muted} onClick={toggleSound} locale={locale} />
+          </div>
+        )}
+        <div className={`${bare ? "hidden" : "hidden md:flex"} absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-6 pb-16 flex-wrap items-end justify-between gap-6`}>
           <div>
             <p className="text-gold-2/80 text-[14px]">{t.video.eyebrow}</p>
             <h2 className="mt-2 font-display text-6xl drop-shadow-[0_2px_20px_rgba(0,0,0,.6)]">{t.video.title}</h2>
@@ -222,7 +227,7 @@ export function VideoFeature() {
         </div>
       </div>
       {/* mobile caption under the film */}
-      <div className="md:hidden bg-night px-5 pt-5 pb-10 flex items-end justify-between gap-4">
+      <div className={`${bare ? "hidden" : "md:hidden"} bg-night px-5 pt-5 pb-10 flex items-end justify-between gap-4`}>
         <div>
           <p className="text-gold-2/80 text-[13px]">{t.video.eyebrow}</p>
           <h2 className="mt-1 font-display text-3xl">{t.video.title}</h2>

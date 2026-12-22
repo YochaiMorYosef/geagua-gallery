@@ -1,0 +1,310 @@
+"use client";
+import { motion, useReducedMotion } from "motion/react";
+import { ChevronDown, Expand, Mail, Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import type { Settings } from "@/lib/types";
+import { money } from "@/lib/format";
+import { afterDicts } from "@/lib/i18n/after";
+import type { LocalizedProduct } from "@/lib/i18n/products";
+import { useT } from "@/lib/i18n/client";
+import { Artwork } from "../artwork";
+import { useCart } from "../cart-store";
+import { useCatalog } from "../catalog-context";
+import { Lightbox } from "../lightbox";
+import { B2BForm } from "../premium/b2b";
+
+const ease = [0.2, 0.8, 0.2, 1] as const;
+
+export const useAfter = () => {
+  const { locale } = useT();
+  return afterDicts[locale];
+};
+
+function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.01 }}
+      transition={{ duration: 0.7, delay, ease }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * A part of the page that sits on its own sand. The photo stays pinned behind the content while
+ * the part scrolls by; when the part comes into view it drifts back from close up and settles.
+ * A veil in the page colour keeps the text easy to read.
+ */
+export function SandSection({ tex, veil = 0.7, id, className = "", children }: { tex: string; veil?: number; id?: string; className?: string; children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <section id={id} className={`relative isolate scroll-mt-24 ${className}`}>
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <div className="sticky top-0 h-[100svh] overflow-hidden">
+          <motion.div
+            className="absolute inset-0 bg-cover bg-center will-change-transform"
+            style={{ backgroundImage: `url(${tex})` }}
+            initial={reduce ? false : { scale: 1.2, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 2.6, ease }}
+          />
+          <div className="absolute inset-0" style={{ background: `color-mix(in srgb, var(--color-night) ${Math.round(veil * 100)}%, transparent)` }} />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,color-mix(in_srgb,var(--color-night)_55%,transparent),transparent_80%)]" />
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/* ---------- A. opening text (under the film) ---------- */
+export function OpeningText() {
+  const a = useAfter();
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-20 md:py-32 text-center text-parchment">
+      <Reveal>
+        <h1 className="font-display text-[2.9rem] leading-[1.08] md:text-[5.6rem] md:leading-[1.02]">{a.hero.title}</h1>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <div className="mx-auto mt-8 md:mt-10 h-px w-24 bg-gold/70" />
+        {a.hero.paras.map((p) => (
+          <p key={p.slice(0, 16)} className="mx-auto mt-7 max-w-[46ch] text-[1.2rem] md:text-[1.45rem] leading-[1.75] text-parchment/85">{p}</p>
+        ))}
+      </Reveal>
+    </div>
+  );
+}
+
+/* ---------- B. the collection ---------- */
+export function CollectionHead() {
+  const a = useAfter();
+  return (
+    <div className="mx-auto max-w-4xl px-6 pt-24 md:pt-36 text-center text-parchment">
+      <Reveal>
+        <p className="text-gold-2 text-[16px] md:text-[17px]">{a.collection.eyebrow}</p>
+        <h2 className="mt-4 font-display text-[2.6rem] leading-[1.1] md:text-[4.6rem]">{a.collection.title}</h2>
+        <p className="mx-auto mt-7 max-w-[52ch] text-[1.1rem] md:text-[1.25rem] leading-[1.8] text-parchment/80">{a.collection.sub}</p>
+      </Reveal>
+    </div>
+  );
+}
+
+/** Name on top, then the piece large, then the verse, the details, and the buy button. */
+export function ProductStack({ product: p, last = false }: { product: LocalizedProduct; last?: boolean }) {
+  const a = useAfter();
+  const { t, locale } = useT();
+  const { stock } = useCatalog();
+  const lines = useCart((s) => s.lines);
+  const add = useCart((s) => s.add);
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const available = stock[p.id] ?? p.stock;
+  const inCart = lines.find((l) => l.productId === p.id)?.quantity ?? 0;
+  const canAdd = available - inCart;
+  const soldOut = available <= 0;
+
+  return (
+    <article id={`p-${p.id}`} className="scroll-mt-28 pt-20 md:pt-28 text-parchment">
+      <div className="mx-auto max-w-3xl px-5 text-center">
+        <Reveal>
+          <p className="text-gold-2 text-[16px]">{a.product.model}</p>
+          <h3 className={`mt-1 font-display leading-none ${locale === "en" ? "text-[2.8rem] md:text-[4.4rem]" : "text-[3.6rem] md:text-[6rem]"}`}>{p.name}</h3>
+        </Reveal>
+
+        <Reveal className="mt-9 md:mt-12">
+          <button type="button" onClick={() => setZoom(true)} className="group relative mx-auto block w-full max-w-[640px] cursor-zoom-in" aria-label={a.product.enlarge(p.name)}>
+            <Artwork product={p} className="w-full art-shadow transition-transform duration-500 group-hover:scale-[1.015]" />
+            <span className="absolute bottom-3 end-3 w-10 h-10 rounded-full bg-night/85 ring-1 ring-gold/40 grid place-items-center text-gold-2 opacity-80 group-hover:opacity-100">
+              <Expand size={16} />
+            </span>
+          </button>
+        </Reveal>
+
+        <Reveal className="mt-12 md:mt-14">
+          <blockquote dir="rtl" lang="he" className="font-serif text-[1.6rem] leading-[1.6] md:text-[2.2rem] text-gold-2 mx-auto max-w-[26ch]">״{p.verse}״</blockquote>
+          {p.verseTranslation && <p className="mt-3 font-serif italic text-lg text-parchment/75">{p.verseTranslation}</p>}
+          <cite className="block mt-3 not-italic text-[15px] text-parchment/60">({p.verseSource})</cite>
+        </Reveal>
+
+        <Reveal className="mt-10 mx-auto max-w-[58ch] space-y-3 text-[1.05rem] md:text-[1.12rem] leading-[1.85] text-parchment/85">
+          <p><span className="font-semibold text-parchment">{a.product.spec}</span> {p.description}</p>
+          <p className="tabular-nums">
+            <span className="font-semibold text-parchment">{a.product.size}</span> {p.dimensions}
+            <span className="mx-3 text-gold/70">|</span>
+            <span className="font-semibold text-parchment">{a.product.depth}</span> {p.depth}
+          </p>
+        </Reveal>
+
+        <Reveal className="mt-8 flex flex-col items-center gap-3">
+          <p className="text-[1.15rem]">
+            <span className="font-semibold">{a.product.price}</span>{" "}
+            <span className="text-[2rem] md:text-[2.3rem] font-light tabular-nums align-middle">{money(p.price, locale)}</span>{" "}
+            <span className="text-parchment/65 text-[15px]">{a.product.vat}</span>
+          </p>
+          <StockLine available={available} />
+        </Reveal>
+
+        <Reveal className="mt-7 mx-auto flex max-w-md items-center gap-3">
+          <div className="inline-flex items-center h-13 rounded-sm border border-parchment/25 bg-night/60">
+            <button aria-label={t.product.inc} className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={soldOut || qty >= canAdd} onClick={() => setQty((q) => q + 1)}><Plus size={16} /></button>
+            <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
+            <button aria-label={t.product.dec} className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}><Minus size={16} /></button>
+          </div>
+          <button
+            disabled={soldOut || canAdd <= 0}
+            onClick={() => {
+              add(p.id, Math.min(qty, canAdd));
+              setQty(1);
+              setAdded(true);
+              setTimeout(() => setAdded(false), 1800);
+            }}
+            className="btn-gold h-13 flex-1 rounded-sm font-medium text-[16px]"
+          >
+            {soldOut ? t.product.soldOut : canAdd <= 0 ? t.product.allInCart : added ? t.product.added : t.product.add}
+          </button>
+        </Reveal>
+
+        {!last && (
+          <div aria-hidden className="mt-20 md:mt-28 flex items-center justify-center gap-4 text-gold/70">
+            <span className="h-px w-20 md:w-32 bg-gradient-to-l from-gold/60 to-transparent" />
+            <span className="w-2 h-2 rotate-45 border border-gold/70" />
+            <span className="h-px w-20 md:w-32 bg-gradient-to-r from-gold/60 to-transparent" />
+          </div>
+        )}
+      </div>
+      <Lightbox src={p.imageUrl} alt={p.name} open={zoom} onClose={() => setZoom(false)} />
+    </article>
+  );
+}
+
+function StockLine({ available }: { available: number }) {
+  const { t } = useT();
+  if (available <= 0) return <span className="text-[14px] text-alert">{t.product.stockOut}</span>;
+  if (available <= 5) return <span className="text-[14px] text-alert-soft">{available === 1 ? t.product.stockOne : t.product.stockFew(available)}</span>;
+  return <span className="inline-flex items-center gap-2 text-[14px] text-parchment/60"><span className="w-1.5 h-1.5 rounded-full bg-gold" />{t.product.stockOk}</span>;
+}
+
+/* ---------- story ---------- */
+export function StoryFull() {
+  const a = useAfter();
+  return (
+    <section id="story" className="relative bg-night-2 text-parchment scroll-mt-24 border-y border-gold/15">
+      <div className="mx-auto max-w-3xl px-6 py-24 md:py-36">
+        <Reveal className="text-center">
+          <h2 className="font-display text-[2.8rem] md:text-[4.8rem] leading-[1.05]">{a.story.title}</h2>
+          <div className="mx-auto mt-8 h-px w-24 bg-gold/70" />
+        </Reveal>
+        <Reveal delay={0.1} className="mt-12 space-y-7 text-[1.15rem] md:text-[1.3rem] leading-[1.9] text-parchment/85">
+          {a.story.paras.map((p) => <p key={p.slice(0, 16)}>{p}</p>)}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- C. corporate orders ---------- */
+export function B2BBlock() {
+  const a = useAfter();
+  return (
+    <div id="b2b" className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 pt-24 md:pt-36">
+      {/* a dark plate so it reads as its own part of the site */}
+      <Reveal>
+        <div className="relative overflow-hidden bg-[#2b1f17] text-[#efe6d4] px-6 py-12 md:px-16 md:py-20 shadow-[0_40px_80px_-40px_rgba(43,31,23,.7)]">
+          <div aria-hidden className="absolute inset-0 opacity-[.16] bg-[url('/textures/furrow.webp')] bg-cover bg-center" />
+          <div aria-hidden className="absolute inset-3 md:inset-4 border border-[#c9a25e]/40 pointer-events-none" />
+          <div className="relative text-center">
+            <h2 className="font-display text-[2.6rem] leading-[1.08] md:text-[5rem] text-[#e6cc94]">{a.b2b.title}</h2>
+            <p className="mx-auto mt-7 max-w-[56ch] text-[1.08rem] md:text-[1.25rem] leading-[1.85] text-[#efe6d4]/85">{a.b2b.sub}</p>
+          </div>
+          <dl className="relative mt-12 grid md:grid-cols-3 gap-8 md:gap-10">
+            {a.b2b.perks.map(([title, d]) => (
+              <div key={title} className="text-center md:text-start">
+                <dt className="font-serif text-[1.4rem] text-[#e6cc94]">{title}</dt>
+                <dd className="mt-2 text-[#efe6d4]/75 leading-7">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Reveal>
+      <Reveal className="relative mx-auto -mt-6 md:-mt-10 max-w-3xl bg-white/90 backdrop-blur ring-1 ring-black/5 shadow-[0_30px_60px_-30px_rgba(43,31,23,.45)] p-6 md:p-10 text-parchment">
+        <B2BForm labels={a.b2b.form} light />
+      </Reveal>
+    </div>
+  );
+}
+
+/* ---------- Q&A, with Avishai's photo in the first answer ---------- */
+export function FaqBlock({ settings }: { settings: Settings }) {
+  const a = useAfter();
+  const [open, setOpen] = useState<number | null>(0);
+  const reduce = useReducedMotion();
+  const items = a.faq.items(settings.leadTimeDays, settings.freeShippingMinUnits);
+  return (
+    <div id="faq" className="scroll-mt-24 mx-auto max-w-3xl px-6 pt-24 md:pt-36 text-parchment">
+      <Reveal><h2 className="font-display text-[2.8rem] md:text-[4.6rem] text-center leading-[1.05]">{a.faq.title}</h2></Reveal>
+      <div className="mt-12 border-t border-parchment/15">
+        {items.map((f, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={f.q} className="border-b border-parchment/15">
+              <button onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} className="w-full flex items-center justify-between gap-6 py-6 text-start font-serif text-[1.25rem] md:text-[1.55rem] hover:text-gold-2 transition-colors">
+                {f.q}
+                <ChevronDown size={20} className={`shrink-0 text-gold transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+              </button>
+              <motion.div initial={false} animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }} transition={{ duration: reduce ? 0 : 0.45, ease }} className="overflow-hidden">
+                {i === 0 ? (
+                  <div className="pb-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/products/avishai-portrait.webp"
+                      alt={a.faq.portraitAlt}
+                      loading="lazy"
+                      className="w-36 h-44 md:w-40 md:h-52 shrink-0 object-cover [mask-image:radial-gradient(ellipse_50%_50%_at_50%_45%,#000_58%,transparent_100%)]"
+                    />
+                    <p className="text-[1.05rem] md:text-[1.1rem] leading-[1.9] text-parchment/85">{f.a}</p>
+                  </div>
+                ) : (
+                  <p className="pb-8 text-[1.05rem] md:text-[1.1rem] leading-[1.9] text-parchment/85">{f.a}</p>
+                )}
+              </motion.div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- contact ---------- */
+export function ContactBlock({ settings }: { settings: Settings }) {
+  const a = useAfter();
+  const { t } = useT();
+  return (
+    <div id="contact" className="scroll-mt-24 mx-auto max-w-3xl px-6 py-24 md:py-32 text-center text-parchment">
+      <Reveal>
+        <p className="font-serif text-[1.5rem] md:text-[1.9rem]">{a.contact.title}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(t.footer.waText)}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-2 h-13 px-7 rounded-sm bg-[#25d366] text-white font-medium shadow-[0_12px_28px_-12px_rgba(37,211,102,.8)] hover:brightness-105"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z" /></svg>
+            {a.contact.whatsapp}
+          </a>
+          <a href={`mailto:${settings.contactEmail}`} className="btn-ghost inline-flex items-center gap-2 h-13 px-7 rounded-sm font-medium bg-night/60">
+            <Mail size={18} /> {a.contact.form}
+          </a>
+        </div>
+      </Reveal>
+    </div>
+  );
+}

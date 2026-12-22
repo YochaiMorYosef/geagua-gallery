@@ -21,7 +21,7 @@ export default async function MockPay({ searchParams }: { searchParams: Promise<
     <main className="min-h-dvh grid place-items-center bg-[#f4f6f8] px-4 font-sans">
       <div className="w-full max-w-md rounded-xl bg-white shadow-xl p-7">
         <div className="text-xs rounded bg-amber-100 text-amber-900 px-3 py-2">{en ? "Test mode: a simulated payment page instead of Grow. No charge is made." : "מצב בדיקה: דף תשלום מדומה במקום Grow. לא מתבצע חיוב."}</div>
-        <div className="mt-5 text-sm text-slate-500">{en ? "Esev Bar • Geagua Gallery" : "עשב בר • גלריית געגוע"}</div>
+        <div className="mt-5 text-sm text-slate-500">{en ? "Esev Bar • Gaagua Gallery" : "עשב בר • גלריית געגוע"}</div>
         <div className="mt-1 text-2xl font-bold text-slate-900">{money(order.total, en ? "en" : "he")}</div>
         <div className="text-sm text-slate-500">{en ? "Order" : "הזמנה"} {orderNo(order.number)}</div>
         <div className="mt-6 space-y-3 opacity-60 pointer-events-none" aria-hidden>

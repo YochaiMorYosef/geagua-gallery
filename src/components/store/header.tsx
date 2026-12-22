@@ -7,8 +7,23 @@ import { useEffect, useState } from "react";
 import { useCart } from "./cart-store";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "./lang-switch";
+import { afterDicts } from "@/lib/i18n/after";
 
-export function Header({ announcement, solid = false }: { announcement: string; solid?: boolean }) {
+/** Logo mark + name, side by side. */
+function Brand({ big = false }: { big?: boolean }) {
+  const { locale } = useT();
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/mark.webp" alt="" width={250} height={242} className={big ? "h-12 w-auto" : "h-10 sm:h-12 w-auto"} />
+      <span className={`font-display leading-none gold-text whitespace-nowrap ${locale === "en" ? "text-[1.35rem] sm:text-[1.6rem]" : "text-[1.55rem] sm:text-[1.85rem]"}`}>
+        {locale === "en" ? "Gaagua Gallery" : "גלריית געגוע"}
+      </span>
+    </span>
+  );
+}
+
+export function Header({ announcement, solid = false, after = false }: { announcement: string; solid?: boolean; after?: boolean }) {
   const { t, locale } = useT();
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
@@ -36,7 +51,7 @@ export function Header({ announcement, solid = false }: { announcement: string; 
       history.replaceState(null, "", `#${id}`);
     }, 60);
   };
-  const links = [
+  const links = after ? afterDicts[locale].nav : [
     { href: "/#collection", label: t.nav.collection },
     { href: "/#film", label: locale === "en" ? "Film" : "הסרטון" },
     { href: "/#story", label: t.nav.story },
@@ -60,11 +75,15 @@ export function Header({ announcement, solid = false }: { announcement: string; 
           <button onClick={() => setMenuOpen(true)} className="lg:hidden -ms-2 w-10 h-10 grid place-items-center rounded-full text-gold-2 hover:bg-parchment/5" aria-label={locale === "en" ? "Open menu" : "פתיחת תפריט"} aria-expanded={menuOpen}>
             <Menu size={22} />
           </button>
-          <Link href="/" className={`font-display leading-none gold-text whitespace-nowrap ${locale === "en" ? "text-[1.45rem] sm:text-[1.6rem]" : "text-[1.55rem] sm:text-[1.75rem]"}`}>
-            {locale === "en" ? "Geagua Gallery" : "גלריית געגוע"}
-          </Link>
+          {after ? (
+            <Link href="/" aria-label={locale === "en" ? "Gaagua Gallery – home" : "גלריית געגוע – לדף הבית"}><Brand /></Link>
+          ) : (
+            <Link href="/" className={`font-display leading-none gold-text whitespace-nowrap ${locale === "en" ? "text-[1.45rem] sm:text-[1.6rem]" : "text-[1.55rem] sm:text-[1.75rem]"}`}>
+              {locale === "en" ? "Gaagua Gallery" : "גלריית געגוע"}
+            </Link>
+          )}
           </div>
-          <nav className="hidden lg:flex items-center gap-8 text-[15px] text-parchment/75">
+          <nav className={`hidden lg:flex items-center text-parchment/75 ${after ? "gap-6 xl:gap-8 text-[15.5px]" : "gap-8 text-[15px]"}`}>
             {links.map((l) => <Link key={l.href} href={l.href} className="hover:text-gold-2 transition-colors">{l.label}</Link>)}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -91,7 +110,7 @@ export function Header({ announcement, solid = false }: { announcement: string; 
           >
             <div className="absolute inset-0 spotlight opacity-60 pointer-events-none" aria-hidden />
             <div className="relative h-[104px] px-4 flex items-end pb-[16px] justify-between">
-              <span className="font-display text-[1.55rem] leading-10 gold-text">{locale === "en" ? "Geagua Gallery" : "גלריית געגוע"}</span>
+              {after ? <Brand big /> : <span className="font-display text-[1.55rem] leading-10 gold-text">{locale === "en" ? "Gaagua Gallery" : "גלריית געגוע"}</span>}
               <button onClick={() => setMenuOpen(false)} className="w-10 h-10 grid place-items-center rounded-full text-gold-2 hover:bg-parchment/5" aria-label={locale === "en" ? "Close menu" : "סגירת תפריט"}>
                 <X size={24} />
               </button>

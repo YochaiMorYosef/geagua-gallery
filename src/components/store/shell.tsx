@@ -4,20 +4,23 @@ import { localizeProduct } from "@/lib/i18n/products";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { CatalogProvider } from "./catalog-context";
 import { Header } from "./header";
-import { ConceptSwitch } from "./concept-switch";
-import type { Concept } from "@/lib/theme";
+import { ReviewDock } from "./review-dock";
+import type { BodyFontId, Concept, FontId, Version } from "@/lib/theme";
 import { CartDrawer, MobileCartBar } from "./cart-drawer";
 
-export function StoreShell({ products, settings, locale, concept = "gallery", children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; concept?: Concept; children: React.ReactNode; minimal?: boolean }) {
-  const settingsL = locale === "en" ? { ...settings, announcement: "First numbered edition • Pre-order now", pickupLabel: "Self pickup from Moshav Shuva (by appointment)" } : settings;
+export type ShellView = { version: Version; savedConcept: Concept; fonts: { display: FontId; body: BodyFontId } };
+
+export function StoreShell({ products, settings, locale, view, children, minimal = false }: { products: Product[]; settings: Settings; locale: Locale; view?: ShellView; children: React.ReactNode; minimal?: boolean }) {
+  const settingsL = locale === "en" ? { ...settings, announcement: "First numbered edition • Launch prices on pre-order", pickupLabel: "Self pickup from Moshav Shuva (by appointment)" } : settings;
+  const after = view?.version === "after";
   return (
     <LocaleProvider locale={locale}>
       <CatalogProvider products={products.map((p) => localizeProduct(p, locale))} settings={settingsL}>
-        <Header announcement={settingsL.announcement} solid={minimal} />
+        <Header announcement={settingsL.announcement} solid={minimal || after} after={after} />
         {children}
         <CartDrawer />
         {!minimal && <MobileCartBar />}
-        {!minimal && <ConceptSwitch current={concept} />}
+        {!minimal && view && <ReviewDock version={view.version} concept={view.savedConcept} font={view.fonts.display} body={view.fonts.body} />}
       </CatalogProvider>
     </LocaleProvider>
   );

@@ -199,3 +199,17 @@ body {
 .art-shadow { filter: drop-shadow(0 40px 50px rgba(0,0,0,.75)); }
 [data-theme="light"] .art-shadow, [data-theme="stone"] .art-shadow { filter: drop-shadow(0 28px 36px rgba(60,40,20,.35)); }
 [data-theme="light"] .floor-shadow, [data-theme="stone"] .floor-shadow { background: rgba(60,40,20,.25); }
+
+/* ---------- font picker (review mode) ----------
+   html[data-font] beats [data-theme] so the picked heading font wins over a concept's own. */
+html[data-font="frank"] { --font-display: "Frank Ruhl Libre", serif; }
+html[data-font="noto"] { --font-display: "Noto Serif Hebrew Variable", "Frank Ruhl Libre", serif; }
+html[data-font="david"] { --font-display: "David Libre", "Frank Ruhl Libre", serif; }
+html[data-font="bona"] { --font-display: "Bona Nova", "Frank Ruhl Libre", serif; }
+html[data-font="miriam"] { --font-display: "Miriam Libre", "Heebo Variable", sans-serif; }
+html[data-font="suez"] { --font-display: "Suez One", "Frank Ruhl Libre", serif; }
+html[data-font="secular"] { --font-display: "Secular One", "Heebo Variable", sans-serif; }
+html[data-font="karantina"] { --font-display: "Karantina", "Heebo Variable", sans-serif; }
+html[data-font="amatic"] { --font-display: "Amatic SC", "Heebo Variable", sans-serif; }
+html[data-body="assistant"] { --font-sans: "Assistant Variable", "Heebo Variable", system-ui, sans-serif; }
+html[data-body="rubik"] { --font-sans: "Rubik Variable", "Heebo Variable", system-ui, sans-serif; }

@@ -2,11 +2,34 @@ import "server-only";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, isLocale, type Locale } from "./dict";
 
-import { THEME_COOKIE, isConcept, type Concept } from "../theme";
+import {
+  BODY_COOKIE, FONT_COOKIE, THEME_COOKIE, VERSION_COOKIE,
+  isBodyFont, isConcept, isFont, isVersion,
+  type BodyFontId, type Concept, type FontId, type Version,
+} from "../theme";
 
 export async function getConcept(): Promise<Concept> {
   const v = (await cookies()).get(THEME_COOKIE)?.value;
   return isConcept(v) ? v : "gallery";
+}
+
+/** Default is the new version; the first design stays one click away. */
+export async function getVersion(): Promise<Version> {
+  const v = (await cookies()).get(VERSION_COOKIE)?.value;
+  return isVersion(v) ? v : "after";
+}
+
+export async function getFonts(): Promise<{ display: FontId; body: BodyFontId }> {
+  const c = await cookies();
+  const d = c.get(FONT_COOKIE)?.value;
+  const b = c.get(BODY_COOKIE)?.value;
+  return { display: isFont(d) ? d : "classic", body: isBodyFont(b) ? b : "heebo" };
+}
+
+/** What the page actually renders with: the "after" version is the light concept. */
+export async function getView() {
+  const [version, concept, fonts] = await Promise.all([getVersion(), getConcept(), getFonts()]);
+  return { version, concept: version === "after" ? ("light" as Concept) : concept, savedConcept: concept, fonts };
 }
 
 export async function getLocale(): Promise<Locale> {

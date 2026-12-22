@@ -59,7 +59,7 @@ export function generateDemoHistory(products: Product[]) {
     }
   }
   const leads: Lead[] = [
-    { id: randomUUID(), createdAt: new Date(now - 3 * 86400000).toISOString(), contactName: "סרן נועם ברק", organization: "חטיבת הנגב", phone: "052-0000000", quantity: 40, model: "רחמים", notes: "הקדשה לכל לוחם, סמל החטיבה על המסגרת", status: "new", internalNotes: null },
+    { id: randomUUID(), createdAt: new Date(now - 3 * 86400000).toISOString(), contactName: "סרן נועם ברק", organization: "חטיבת הנגב", phone: "052-0000000", quantity: 40, model: "געגוע", notes: "הקדשה לכל לוחם, סמל החטיבה על המסגרת", status: "new", internalNotes: null },
     { id: randomUUID(), createdAt: new Date(now - 9 * 86400000).toISOString(), contactName: "רונית אלון", organization: "מועצה אזורית", phone: "054-0000000", quantity: 15, model: "משולב", notes: "מתנה למשלחת מחו״ל", status: "quoted", internalNotes: "נשלחה הצעה 230₪ ליח׳" },
   ];
   return { orders, leads, next: num };

@@ -8,7 +8,7 @@ const schema = z.object({
   phone: z.string().trim().regex(/^0\d{1,2}-?\d{3}-?\d{4}$/, "מספר טלפון לא תקין"),
   email: z.string().trim().email().optional().or(z.literal("")),
   quantity: z.coerce.number().int().min(1, "נא למלא כמות").max(10000),
-  model: z.enum(["רחמים", "מקדש", "הלב", "התקווה", "משולב"]),
+  model: z.enum(["געגוע", "רחמים", "מקדש", "הלב", "התקווה", "משולב"]),
   notes: z.string().trim().max(1000).optional(),
   website: z.string().max(0).optional(), // honeypot
 });

@@ -4,7 +4,7 @@ import type { Locale } from "./dict";
 /** English copy for the catalog. Hebrew stays in the DB (editable in admin); English falls back to these. */
 const EN: Record<string, Partial<Pick<Product, "name" | "verseSource" | "description" | "sandOrigins" | "dimensions" | "depth">> & { verseEn: string }> = {
   rachamim: {
-    name: "Rachamim · Mercy",
+    name: "Ga'agua · Longing",
     verseEn: "“For a small moment have I forsaken thee; but with great mercies will I gather thee.”",
     verseSource: "Isaiah 54:7",
     description: "Finely hand-cut white bristol over gold bristol, with a Temple gate motif. Holds three vials of real sand: from Jerusalem, Gush Katif and Kfar Aza. Set in a deep frame in antique bronze-gold.",

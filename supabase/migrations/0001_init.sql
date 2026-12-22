@@ -195,7 +195,7 @@ revoke all on function create_pending_order, release_expired_orders, release_ord
 
 -- ---------- seed ----------
 insert into products (id, name, verse, verse_source, description, sand_origins, dimensions, depth, frame, backing, price, stock, sort_order, image_url) values
-('rachamim','רחמים','בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַחֲמִים גְּדֹלִים אֲקַבְּצֵךְ','ישעיהו נ״ד, ז׳',
+('rachamim','געגוע','בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַחֲמִים גְּדֹלִים אֲקַבְּצֵךְ','ישעיהו נ״ד, ז׳',
  'מגזרת נייר מוקפדת מבריסטול לבן על גבי בריסטול זהב, בעיטור שער המקדש. משלבת שלוש מבחנות חול אמיתי: מירושלים, מגוש קטיף ומכפר עזה. נתונה במסגרת עומק בגוון ברונזה-זהב עתיק.',
  '{ירושלים,גוש קטיף,כפר עזה}','26×26 ס״מ','3 ס״מ','bronze','gold',320,0,1,'/products/rachamim.webp'),
 ('mikdash','מקדש','וְעָשׂוּ לִי מִקְדָּשׁ וְשָׁכַנְתִּי בְּתוֹכָם','שמות כ״ה, ח׳',
@@ -213,5 +213,5 @@ insert into settings (id, data) values (true, '{
   "shippingFee": 35, "freeShippingMinUnits": 3, "pickupEnabled": true,
   "pickupLabel": "איסוף עצמי ממושב שובה (בתיאום)", "leadTimeDays": 21, "reservationMinutes": 30,
   "whatsappNumber": "972500000000", "contactEmail": "hello@example.com",
-  "announcement": "השקה ראשונה במהדורה ממוספרת • הזמנה מוקדמת"
+  "announcement": "השקה ראשונה במהדורה ממוספרת • מחירי השקה בהזמנה מוקדמת"
 }') on conflict (id) do nothing;

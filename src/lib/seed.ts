@@ -5,7 +5,7 @@ const now = () => new Date().toISOString();
 export const seedProducts = (): Product[] => [
   {
     id: "rachamim",
-    name: "רחמים",
+    name: "געגוע",
     verse: "בְּרֶגַע קָטֹן עֲזַבְתִּיךְ וּבְרַחֲמִים גְּדֹלִים אֲקַבְּצֵךְ",
     verseSource: "ישעיהו נ״ד, ז׳",
     description:
@@ -90,5 +90,5 @@ export const defaultSettings = (): Settings => ({
   reservationMinutes: 30,
   whatsappNumber: "972500000000",
   contactEmail: "hello@example.com",
-  announcement: "השקה ראשונה במהדורה ממוספרת • הזמנה מוקדמת",
+  announcement: "השקה ראשונה במהדורה ממוספרת • מחירי השקה בהזמנה מוקדמת",
 });
