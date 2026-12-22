@@ -35,8 +35,8 @@ export function AdminNav({ user }: { user: string }) {
         <aside className="group/rail absolute inset-y-0 start-0 flex w-[76px] flex-col overflow-hidden rounded-[26px] bg-white px-4 py-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_8px_24px_-12px_rgba(16,24,40,.1)] transition-[width,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:w-[244px] focus-within:w-[244px] hover:shadow-[0_1px_2px_rgba(16,24,40,.05),0_24px_48px_-16px_rgba(16,24,40,.28)] focus-within:shadow-[0_1px_2px_rgba(16,24,40,.05),0_24px_48px_-16px_rgba(16,24,40,.28)] motion-reduce:transition-none">
           <Link href="/admin" className="flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#e0782f]/50" aria-label="גלריית געגוע – דשבורד">
             <span className="flex w-11 shrink-0 flex-col items-center">
-              <span className="font-display text-[1.3rem] leading-none text-[#b07d06]">געגוע</span>
-              <span className="mt-1 text-[9px] tracking-wide text-[#98a2b0]">GALLERY</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/mark.webp" alt="" width={250} height={242} className="h-11 w-auto" />
             </span>
             <Label>
               <span className="block text-[15px] font-semibold text-[#141c27]">גלריית געגוע</span>
@@ -74,7 +74,11 @@ export function AdminNav({ user }: { user: string }) {
 
       {/* mobile: top bar + app-style bottom tabs */}
       <div className="md:hidden sticky top-0 z-30 bg-[#f3f5f7]/90 backdrop-blur h-14 px-4 flex items-center justify-between pt-[env(safe-area-inset-top)]">
-        <span className="font-display text-xl text-[#b07d06]">גלריית געגוע</span>
+        <span className="inline-flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mark.webp" alt="" width={250} height={242} className="h-9 w-auto" />
+          <span className="font-display text-xl text-[#b07d06]">גלריית געגוע</span>
+        </span>
         <div className="flex items-center gap-2">
           <a href="/" target="_blank" aria-label="לאתר החנות" className="tile tile-yellow w-9 h-9"><ExternalLink size={16} /></a>
           <form action={logoutAction}><button aria-label="יציאה" className="tile tile-gray w-9 h-9"><LogOut size={16} /></button></form>
