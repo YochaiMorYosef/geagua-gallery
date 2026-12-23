@@ -41,7 +41,7 @@ export function WhatsAppIcon({ size = 20, className = "" }: { size?: number; cla
  * WhatsApp button: small and quiet, in the site's bronze rather than WhatsApp green.
  * On desktop it waits for a little scrolling, so it never covers the film's sound button.
  */
-export function WhatsAppFab({ number }: { number: string }) {
+export function WhatsAppFab({ number, green = false }: { number: string; green?: boolean }) {
   const { t } = useT();
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -55,7 +55,7 @@ export function WhatsAppFab({ number }: { number: string }) {
       target="_blank"
       rel="noopener"
       aria-label={t.footer.waAria}
-      className={`wa-fab fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 grid place-items-center w-11 h-11 rounded-full bg-[#a0805a] text-[#f8f3ea] ring-1 ring-[#f8f3ea]/50 shadow-[0_6px_16px_-6px_rgba(60,40,20,.55)] hover:bg-[#8c6a34] hover:-translate-y-0.5 transition-[opacity,transform,background-color] duration-300 ${shown ? "" : "md:opacity-0 md:pointer-events-none md:translate-y-3"}`}
+      className={`wa-fab fixed z-30 bottom-20 md:bottom-6 end-4 md:end-6 grid place-items-center w-11 h-11 rounded-full ${green ? "bg-[#25d366] text-white ring-1 ring-white/70 shadow-[0_8px_18px_-6px_rgba(18,140,74,.7)] hover:bg-[#1ebe5b]" : "bg-[#a0805a] text-[#f8f3ea] ring-1 ring-[#f8f3ea]/50 shadow-[0_6px_16px_-6px_rgba(60,40,20,.55)] hover:bg-[#8c6a34]"} hover:-translate-y-0.5 transition-[opacity,transform,background-color] duration-300 ${shown ? "" : "md:opacity-0 md:pointer-events-none md:translate-y-3"}`}
     >
       <WhatsAppIcon size={20} />
     </a>

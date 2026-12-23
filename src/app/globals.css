@@ -260,3 +260,13 @@ html[data-body="rubik"] { --font-sans: "Rubik Variable", "Heebo Variable", syste
   animation: sand-grains 26s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .sand-drift, .sand-wind, .sand-grains { animation: none; } .sand-wind { display: none; } }
+
+/* ---------- round 2 (/changes-round2) ----------
+   Headings in FB Tako, quoted verses in FB Livorna. The families resolve from /public/fonts once the
+   files are added (see @font-face below), or from the viewer's computer if installed; until then the
+   current faces stand in. */
+.r2 {
+  --font-display: "FB Tako", "FbTako", "Bellefair", "Frank Ruhl Libre", serif;
+  --font-verse: "FB Livorna", "FbLivorna", "Frank Ruhl Libre", serif;
+}
+.r2 .verse { font-family: var(--font-verse); }

@@ -1,7 +1,7 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Expand, Mail, Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { money } from "@/lib/format";
 import { afterDicts } from "@/lib/i18n/after";
@@ -16,6 +16,21 @@ import { B2BForm } from "../premium/b2b";
 import { WhatsAppIcon } from "../sections";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
+
+/** Round 2: make the real-sand vial stand out. Same words; only the matching part is set in bold. */
+function Highlight({ text, re }: { text: string; re: RegExp }) {
+  const m = text.match(re);
+  if (!m || m.index === undefined) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, m.index)}
+      <strong className="font-bold text-[#6e4f1c]">{m[0]}</strong>
+      {text.slice(m.index + m[0].length)}
+    </>
+  );
+}
+const SPEC_VIAL = /(?:שלוש )?מבחנ(?:ת|ות) חול אמיתי[^.]*|(?:three vials|a vial) of real sand[^.]*/i;
+const HERO_VIAL = /מבחנת חול אמיתי|a vial of real sand/i;
 
 export const useAfter = () => {
   const { locale } = useT();
@@ -76,18 +91,62 @@ export function SandSection({ tex, veil = 0.7, id, className = "", flow = false,
   );
 }
 
+/**
+ * Round 2: one continuous sand behind the whole page, so there is never a bare strip between parts.
+ * It stays fixed behind the content and cross-fades to the sand of whichever part is in view
+ * (marked with data-sand="0|1|2"). Each new sand drifts back from close up and settles, then keeps
+ * breathing with the same slow drift, breeze of light and grains as before.
+ */
+export function SandStage({ textures, veil = 0.72 }: { textures: string[]; veil?: number }) {
+  const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const parts = [...document.querySelectorAll<HTMLElement>("[data-sand]")];
+    // the part that crosses the middle of the screen decides the sand
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.sand) || 0);
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    parts.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+      {textures.map((tex, i) => (
+        <motion.div
+          key={tex}
+          className="absolute inset-0"
+          initial={false}
+          animate={{ opacity: i === active ? 1 : 0, scale: i === active || reduce ? 1 : 1.16 }}
+          transition={{ opacity: { duration: 1.6, ease }, scale: { duration: i === active ? 2.6 : 0, delay: i === active ? 0 : 1.6, ease } }}
+        >
+          <div className="absolute -inset-[5%] bg-cover bg-center sand-drift" style={{ backgroundImage: `url(${tex})` }} />
+        </motion.div>
+      ))}
+      <div className="absolute inset-0" style={{ background: `color-mix(in srgb, var(--color-night) ${Math.round(veil * 100)}%, transparent)` }} />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,color-mix(in_srgb,var(--color-night)_50%,transparent),transparent_80%)]" />
+      <div className="sand-wind" />
+      <div className="sand-grains" />
+    </div>
+  );
+}
+
 /* ---------- A. opening text (under the film) ---------- */
-export function OpeningText() {
+export function OpeningText({ r2 = false }: { r2?: boolean }) {
   const a = useAfter();
   return (
-    <div className="mx-auto max-w-4xl px-6 py-20 md:py-32 text-center text-parchment">
+    <div className={`mx-auto max-w-4xl px-6 text-center text-parchment ${r2 ? "py-12 md:py-20" : "py-20 md:py-32"}`}>
       <Reveal>
         <h1 className="font-display text-[2.9rem] leading-[1.08] md:text-[5.6rem] md:leading-[1.02]">{a.hero.title}</h1>
       </Reveal>
       <Reveal delay={0.1}>
-        <div className="mx-auto mt-8 md:mt-10 h-px w-24 bg-gold/70" />
+        <div className={`mx-auto h-px w-24 bg-gold/70 ${r2 ? "mt-5 md:mt-6" : "mt-8 md:mt-10"}`} />
         {a.hero.paras.map((p) => (
-          <p key={p.slice(0, 16)} className="mx-auto mt-7 max-w-[46ch] text-[1.2rem] md:text-[1.45rem] leading-[1.75] text-parchment/85">{p}</p>
+          <p key={p.slice(0, 16)} className={`mx-auto max-w-[46ch] text-[1.2rem] md:text-[1.45rem] leading-[1.75] text-parchment/85 ${r2 ? "mt-4" : "mt-7"}`}>
+            {r2 ? <Highlight text={p} re={HERO_VIAL} /> : p}
+          </p>
         ))}
       </Reveal>
     </div>
@@ -95,21 +154,21 @@ export function OpeningText() {
 }
 
 /* ---------- B. the collection ---------- */
-export function CollectionHead() {
+export function CollectionHead({ r2 = false }: { r2?: boolean }) {
   const a = useAfter();
   return (
-    <div className="mx-auto max-w-4xl px-6 pt-24 md:pt-36 text-center text-parchment">
+    <div className={`mx-auto max-w-4xl px-6 text-center text-parchment ${r2 ? "pt-14 md:pt-20" : "pt-24 md:pt-36"}`}>
       <Reveal>
-        <p className="text-gold-2 text-[16px] md:text-[17px]">{a.collection.eyebrow}</p>
-        <h2 className="mt-4 font-display text-[2.6rem] leading-[1.1] md:text-[4.6rem]">{a.collection.title}</h2>
-        <p className="mx-auto mt-7 max-w-[52ch] text-[1.1rem] md:text-[1.25rem] leading-[1.8] text-parchment/80">{a.collection.sub}</p>
+        <p className={r2 ? "font-display text-gold-2 text-[1.6rem] md:text-[2rem] leading-tight" : "text-gold-2 text-[16px] md:text-[17px]"}>{a.collection.eyebrow}</p>
+        <h2 className={`${r2 ? "mt-2" : "mt-4"} font-display text-[2.6rem] leading-[1.1] md:text-[4.6rem]`}>{a.collection.title}</h2>
+        <p className={`mx-auto max-w-[52ch] text-[1.1rem] md:text-[1.25rem] leading-[1.8] text-parchment/80 ${r2 ? "mt-4" : "mt-7"}`}>{a.collection.sub}</p>
       </Reveal>
     </div>
   );
 }
 
 /** Name on top, then the piece large, then the verse, the details, and the buy button. */
-export function ProductStack({ product: p, last = false }: { product: LocalizedProduct; last?: boolean }) {
+export function ProductStack({ product: p, last = false, r2 = false }: { product: LocalizedProduct; last?: boolean; r2?: boolean }) {
   const a = useAfter();
   const { t, locale } = useT();
   const { stock } = useCatalog();
@@ -124,14 +183,14 @@ export function ProductStack({ product: p, last = false }: { product: LocalizedP
   const soldOut = available <= 0;
 
   return (
-    <article id={`p-${p.id}`} className="scroll-mt-28 pt-20 md:pt-28 text-parchment">
+    <article id={`p-${p.id}`} className={`scroll-mt-28 text-parchment ${r2 ? "pt-10 md:pt-14" : "pt-20 md:pt-28"}`}>
       <div className="mx-auto max-w-3xl px-5 text-center">
         <Reveal>
-          <p className="text-gold-2 text-[16px]">{a.product.model}</p>
+          <p className={r2 ? "text-gold-2 text-[1.3rem] md:text-[1.5rem] font-medium" : "text-gold-2 text-[16px]"}>{a.product.model}</p>
           <h3 className={`mt-1 font-display leading-none ${locale === "en" ? "text-[2.8rem] md:text-[4.4rem]" : "text-[3.6rem] md:text-[6rem]"}`}>{p.name}</h3>
         </Reveal>
 
-        <Reveal className="mt-9 md:mt-12">
+        <Reveal className={r2 ? "mt-5 md:mt-7" : "mt-9 md:mt-12"}>
           <button type="button" onClick={() => setZoom(true)} className="group relative mx-auto block w-full max-w-[640px] cursor-zoom-in" aria-label={a.product.enlarge(p.name)}>
             <Artwork product={p} className="w-full art-shadow transition-transform duration-500 group-hover:scale-[1.015]" />
             <span className="absolute bottom-3 end-3 w-10 h-10 rounded-full bg-night/85 ring-1 ring-gold/40 grid place-items-center text-gold-2 opacity-80 group-hover:opacity-100">
@@ -140,14 +199,14 @@ export function ProductStack({ product: p, last = false }: { product: LocalizedP
           </button>
         </Reveal>
 
-        <Reveal className="mt-12 md:mt-14">
-          <blockquote dir="rtl" lang="he" className="font-serif text-[1.6rem] leading-[1.6] md:text-[2.2rem] text-gold-2 mx-auto max-w-[26ch]">״{p.verse}״</blockquote>
+        <Reveal className={r2 ? "mt-7 md:mt-8" : "mt-12 md:mt-14"}>
+          <blockquote dir="rtl" lang="he" className="verse font-serif text-[1.6rem] leading-[1.6] md:text-[2.2rem] text-gold-2 mx-auto max-w-[26ch]">״{p.verse}״</blockquote>
           {p.verseTranslation && <p className="mt-3 font-serif italic text-lg text-parchment/75">{p.verseTranslation}</p>}
           <cite className="block mt-3 not-italic text-[15px] text-parchment/60">({p.verseSource})</cite>
         </Reveal>
 
-        <Reveal className="mt-10 mx-auto max-w-[58ch] space-y-3 text-[1.05rem] md:text-[1.12rem] leading-[1.85] text-parchment/85">
-          <p><span className="font-semibold text-parchment">{a.product.spec}</span> {p.description}</p>
+        <Reveal className={`${r2 ? "mt-6" : "mt-10"} mx-auto max-w-[58ch] space-y-3 text-[1.05rem] md:text-[1.12rem] leading-[1.85] text-parchment/85`}>
+          <p><span className="font-semibold text-parchment">{a.product.spec}</span> {r2 ? <Highlight text={p.description} re={SPEC_VIAL} /> : p.description}</p>
           <p className="tabular-nums">
             <span className="font-semibold text-parchment">{a.product.size}</span> {p.dimensions}
             <span className="mx-3 text-gold/70">|</span>
@@ -155,7 +214,7 @@ export function ProductStack({ product: p, last = false }: { product: LocalizedP
           </p>
         </Reveal>
 
-        <Reveal className="mt-8 flex flex-col items-center gap-3">
+        <Reveal className={`${r2 ? "mt-5" : "mt-8"} flex flex-col items-center gap-3`}>
           <p className="text-[1.15rem]">
             <span className="font-semibold">{a.product.price}</span>{" "}
             <span className="text-[2rem] md:text-[2.3rem] font-light tabular-nums align-middle">{money(p.price, locale)}</span>{" "}
@@ -164,7 +223,7 @@ export function ProductStack({ product: p, last = false }: { product: LocalizedP
           <StockLine available={available} />
         </Reveal>
 
-        <Reveal className="mt-7 mx-auto flex max-w-md items-center gap-3">
+        <Reveal className={`${r2 ? "mt-5" : "mt-7"} mx-auto flex max-w-md items-center gap-3`}>
           <div className="inline-flex items-center h-13 rounded-sm border border-parchment/25 bg-night/60">
             <button aria-label={t.product.inc} className="w-11 h-full grid place-items-center disabled:opacity-25" disabled={soldOut || qty >= canAdd} onClick={() => setQty((q) => q + 1)}><Plus size={16} /></button>
             <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
@@ -185,7 +244,7 @@ export function ProductStack({ product: p, last = false }: { product: LocalizedP
         </Reveal>
 
         {!last && (
-          <div aria-hidden className="mt-20 md:mt-28 flex items-center justify-center gap-4 text-gold/70">
+          <div aria-hidden className={`${r2 ? "mt-12 md:mt-16" : "mt-20 md:mt-28"} flex items-center justify-center gap-4 text-gold/70`}>
             <span className="h-px w-20 md:w-32 bg-gradient-to-l from-gold/60 to-transparent" />
             <span className="w-2 h-2 rotate-45 border border-gold/70" />
             <span className="h-px w-20 md:w-32 bg-gradient-to-r from-gold/60 to-transparent" />
@@ -205,17 +264,17 @@ function StockLine({ available }: { available: number }) {
 }
 
 /* ---------- story ---------- */
-export function StoryFull({ bare = false }: { bare?: boolean }) {
+export function StoryFull({ bare = false, r2 = false }: { bare?: boolean; r2?: boolean }) {
   const a = useAfter();
   return (
     // bare (style B): no band of its own, so the sands on both sides fade softly into it
     <section id="story" className={`relative text-parchment scroll-mt-24 ${bare ? "" : "bg-night-2 border-y border-gold/15"}`}>
-      <div className="mx-auto max-w-3xl px-6 py-24 md:py-36">
+      <div className={`mx-auto max-w-3xl px-6 ${r2 ? "py-14 md:py-20" : "py-24 md:py-36"}`}>
         <Reveal className="text-center">
           <h2 className="font-display text-[2.8rem] md:text-[4.8rem] leading-[1.05]">{a.story.title}</h2>
-          <div className="mx-auto mt-8 h-px w-24 bg-gold/70" />
+          <div className={`mx-auto h-px w-24 bg-gold/70 ${r2 ? "mt-5" : "mt-8"}`} />
         </Reveal>
-        <Reveal delay={0.1} className="mt-12 space-y-7 text-[1.15rem] md:text-[1.3rem] leading-[1.9] text-parchment/85">
+        <Reveal delay={0.1} className={`${r2 ? "mt-7 space-y-5" : "mt-12 space-y-7"} text-[1.15rem] md:text-[1.3rem] leading-[1.9] text-parchment/85`}>
           {a.story.paras.map((p) => <p key={p.slice(0, 16)}>{p}</p>)}
         </Reveal>
       </div>
@@ -231,7 +290,7 @@ const PLATE_SOFTNESS = 0.35;
  * The corporate-orders plate: a soft mound of soil. The edges fade into the sand behind, the top is
  * gently rounded, and light from above plus shade below give it a little depth.
  */
-export function B2BBlock({ layout = "seals" }: { layout?: B2BLayout }) {
+export function B2BBlock({ layout = "seals", r2 = false }: { layout?: B2BLayout; r2?: boolean }) {
   const a = useAfter();
   const t = PLATE_SOFTNESS;
   // same words as the text file, split so the question can stand on its own
@@ -257,7 +316,7 @@ export function B2BBlock({ layout = "seals" }: { layout?: B2BLayout }) {
   };
 
   return (
-    <div id="b2b" className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 pt-24 md:pt-36">
+    <div id="b2b" className={`scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 ${r2 ? "pt-14 md:pt-20" : "pt-24 md:pt-36"}`}>
       <Reveal>
         <div className="relative overflow-hidden bg-[#2b1f17] text-[#efe6d4] transition-[border-radius] duration-300" style={plateStyle}>
           <div aria-hidden className="absolute inset-0 bg-[url('/textures/furrow.webp')] bg-cover bg-center" style={{ opacity: 0.16 + 0.34 * t }} />
@@ -338,15 +397,15 @@ function B2BSeals({ q, answer, perks }: { q: string; answer: string; perks: [str
 }
 
 /* ---------- Q&A, with Avishai's photo in the first answer ---------- */
-export function FaqBlock({ settings }: { settings: Settings }) {
+export function FaqBlock({ settings, r2 = false }: { settings: Settings; r2?: boolean }) {
   const a = useAfter();
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(r2 ? null : 0);
   const reduce = useReducedMotion();
   const items = a.faq.items(settings.leadTimeDays, settings.freeShippingMinUnits);
   return (
-    <div id="faq" className="scroll-mt-24 mx-auto max-w-3xl px-6 pt-24 md:pt-36 text-parchment">
+    <div id="faq" className={`scroll-mt-24 mx-auto max-w-3xl px-6 text-parchment ${r2 ? "pt-14 md:pt-20" : "pt-24 md:pt-36"}`}>
       <Reveal><h2 className="font-display text-[2.8rem] md:text-[4.6rem] text-center leading-[1.05]">{a.faq.title}</h2></Reveal>
-      <div className="mt-12 border-t border-parchment/15">
+      <div className={`${r2 ? "mt-7" : "mt-12"} border-t border-parchment/15`}>
         {items.map((f, i) => {
           const isOpen = open === i;
           return (
@@ -380,11 +439,11 @@ export function FaqBlock({ settings }: { settings: Settings }) {
 }
 
 /* ---------- contact ---------- */
-export function ContactBlock({ settings }: { settings: Settings }) {
+export function ContactBlock({ settings, r2 = false }: { settings: Settings; r2?: boolean }) {
   const a = useAfter();
   const { t } = useT();
   return (
-    <div id="contact" className="scroll-mt-24 mx-auto max-w-3xl px-6 py-24 md:py-32 text-center text-parchment">
+    <div id="contact" className={`scroll-mt-24 mx-auto max-w-3xl px-6 text-center text-parchment ${r2 ? "py-14 md:py-20" : "py-24 md:py-32"}`}>
       <Reveal>
         <p className="font-serif text-[1.5rem] md:text-[1.9rem]">{a.contact.title}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
