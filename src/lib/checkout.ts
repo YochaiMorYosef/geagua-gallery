@@ -4,6 +4,7 @@ import { repo } from "./db";
 import { env } from "./env";
 import { shippingFor } from "./pricing";
 import { growCreatePayment } from "./payments/grow";
+import { morningCreatePayment } from "./payments/morning";
 import { signOrder } from "./payments/sign";
 
 const phone = z.string().trim().regex(/^0(5\d|[2-9])-?\d{3}-?\d{4}$|^0\d{8,9}$/, "מספר טלפון לא תקין");
@@ -59,6 +60,20 @@ export async function startCheckout(input: CheckoutInput) {
         invoiceNotify: `${site}/api/webhooks/grow-invoice?o=${order.id}&s=${sig}`,
       });
       await r.attachPayment(order.id, { provider: "grow", processId: p.processId, processToken: p.processToken });
+      return { orderId: order.id, paymentUrl: p.url };
+    } catch (e) {
+      await r.releaseOrder(order.id, "failed", "system");
+      throw e;
+    }
+  }
+  if (env.paymentProvider() === "morning") {
+    try {
+      const p = await morningCreatePayment(order, {
+        success: `${site}/order/${order.id}?s=${sig}`,
+        failure: `${site}/checkout?cancelled=${order.id}`,
+        notify: `${site}/api/webhooks/morning?o=${order.id}&s=${sig}`,
+      });
+      await r.attachPayment(order.id, { provider: "morning", processId: p.formId });
       return { orderId: order.id, paymentUrl: p.url };
     } catch (e) {
       await r.releaseOrder(order.id, "failed", "system");

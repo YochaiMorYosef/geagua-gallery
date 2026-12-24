@@ -45,7 +45,7 @@ export interface Customer {
 }
 
 export interface PaymentInfo {
-  provider: "mock" | "grow";
+  provider: "mock" | "grow" | "morning";
   processId?: string;
   processToken?: string;
   transactionId?: string;

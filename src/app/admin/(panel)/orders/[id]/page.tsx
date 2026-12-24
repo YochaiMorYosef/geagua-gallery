@@ -102,7 +102,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
           <Panel title="תשלום">
             <dl className="px-5 pb-5 text-[14px] space-y-1.5">
-              <Row k="ספק" v={o.payment?.provider === "grow" ? "Grow" : o.payment?.provider === "mock" ? "מדומה (בדיקות)" : "—"} />
+              <Row k="ספק" v={o.payment?.provider === "grow" ? "Grow" : o.payment?.provider === "morning" ? "מורנינג" : o.payment?.provider === "mock" ? "מדומה (בדיקות)" : "—"} />
               <Row k="אסמכתא" v={o.payment?.asmachta} />
               <Row k="מס׳ עסקה" v={o.payment?.transactionId} />
               <Row k="כרטיס" v={o.payment?.cardSuffix ? `${o.payment.cardBrand ?? ""} •••• ${o.payment.cardSuffix}` : undefined} />
@@ -142,4 +142,4 @@ function Row({ k, v, href }: { k: string; v?: string; href?: string }) {
   );
 }
 
-const BY: Record<string, string> = { system: "מערכת", grow: "Grow", mock: "סימולציה", customer: "לקוח" };
+const BY: Record<string, string> = { system: "מערכת", grow: "Grow", morning: "מורנינג", mock: "סימולציה", customer: "לקוח" };
