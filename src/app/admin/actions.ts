@@ -60,7 +60,7 @@ export async function cancelOrderAction(fd: FormData) {
   if (!o) return;
   await r.releaseOrder(id, "cancelled", who);
   if (o.paymentStatus === "paid" && restock) for (const it of o.items) await r.adjustStock(it.productId, it.quantity, `cancel GG-${o.number}`);
-  await r.addOrderNote(id, o.paymentStatus === "paid" ? "שימו לב: זיכוי הכסף מתבצע בממשק Grow" : "ההזמנה בוטלה לפני תשלום", "system");
+  await r.addOrderNote(id, o.paymentStatus === "paid" ? "שימו לב: זיכוי הכסף מתבצע בממשק מורנינג" : "ההזמנה בוטלה לפני תשלום", "system");
   revalidatePath(`/admin/orders/${id}`);
 }
 

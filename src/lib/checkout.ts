@@ -7,7 +7,15 @@ import { growCreatePayment } from "./payments/grow";
 import { morningCreatePayment } from "./payments/morning";
 import { signOrder } from "./payments/sign";
 
-const phone = z.string().trim().regex(/^0(5\d|[2-9])-?\d{3}-?\d{4}$|^0\d{8,9}$/, "מספר טלפון לא תקין");
+/** Accepts 050-1234567, 050 123 4567, +972501234567, 972-50-1234567; stores the local 0-prefixed form. */
+const normalizePhone = (v: string) => {
+  let d = v.replace(/[\s\-().]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("972")) d = "0" + d.slice(3).replace(/^0/, "");
+  return d;
+};
+const phone = z.string().trim().transform(normalizePhone).pipe(z.string().regex(/^0\d{8,9}$/, "מספר טלפון לא תקין"));
 
 export const checkoutSchema = z.object({
   items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().int().min(1).max(50) })).min(1).max(10),

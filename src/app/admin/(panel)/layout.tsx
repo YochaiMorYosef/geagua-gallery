@@ -22,7 +22,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <div className="flex-1 min-w-0 pb-28 md:pb-10">
         {mock && (
           <div className="mx-4 md:mx-8 mt-4 rounded-full bg-[#fdf3d6] text-[#8a6205] text-[12.5px] px-4 py-1.5 inline-flex">
-            מצב הדגמה: {dataMode() === "mock" ? "נתונים מקומיים עם היסטוריית דמו" : "Supabase"} • תשלום {env.paymentProvider() === "mock" ? "מדומה" : "Grow"}
+            מצב הדגמה: {dataMode() === "mock" ? "נתונים מקומיים עם היסטוריית דמו" : "Supabase"} • תשלום {env.paymentProvider() === "mock" ? "מדומה" : env.paymentProvider() === "morning" ? "מורנינג" : "Grow"}
           </div>
         )}
         {children}

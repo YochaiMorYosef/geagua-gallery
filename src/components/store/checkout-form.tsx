@@ -55,6 +55,7 @@ export function CheckoutForm() {
       return;
     }
     setBusy(false);
+    setErrors({});
     if (j.fieldErrors) {
       const fe: Record<string, string> = {};
       for (const [k, v] of Object.entries(j.fieldErrors)) { const f = k.replace("customer.", ""); fe[f] = t.checkout.errors[f] ?? (v as string); }

@@ -119,7 +119,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                 <input type="hidden" name="id" value={o.id} />
                 {o.paymentStatus === "paid" && (
                   <>
-                    <p className="text-[#4a5565]">הביטול כאן מסמן את ההזמנה בלבד. את החזר הכסף מבצעים בממשק Grow.</p>
+                    <p className="text-[#4a5565]">הביטול כאן מסמן את ההזמנה בלבד. את החזר הכסף מבצעים בממשק מורנינג.</p>
                     <label className="flex items-center gap-2"><input type="checkbox" name="restock" defaultChecked /> להחזיר את היצירות למלאי</label>
                   </>
                 )}
