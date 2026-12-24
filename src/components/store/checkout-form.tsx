@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { Lock, Expand, Plus, Minus } from "lucide-react";
 import { money } from "@/lib/format";
 import { shippingFor } from "@/lib/pricing";
 import type { ShippingMethod } from "@/lib/types";
 import { useCartTotals } from "./cart-drawer";
+import { useCart } from "./cart-store";
+import { useCatalog } from "./catalog-context";
 import { Artwork } from "./artwork";
+import { Lightbox } from "./lightbox";
 import { useT } from "@/lib/i18n/client";
 
 export function CheckoutForm() {
@@ -18,6 +21,13 @@ export function CheckoutForm() {
   const [busy, setBusy] = useState(false);
   const [topError, setTopError] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
+  const { products } = useCatalog();
+  const add = useCart((s) => s.add);
+  const setOpen = useCart((s) => s.setOpen);
+  const setQty = useCart((s) => s.setQty);
+  const addHere = (id: string) => { add(id); setOpen(false); };
+  const others = products.filter((p) => p.active !== false && !rows.some((r) => r.productId === p.id));
+  const [zoom, setZoom] = useState<{ src?: string | null; alt: string } | null>(null);
 
   const shipping = shippingFor(units, method, settings);
   const total = subtotal + shipping;
@@ -26,7 +36,7 @@ export function CheckoutForm() {
   if (rows.length === 0)
     return (
       <div className="mt-16 text-center">
-        <p className="font-serif text-2xl">{t.checkout.empty}</p>
+        <p className="font-display text-[1.9rem]">{t.checkout.empty}</p>
         <Link href="/#collection" className="mt-6 inline-flex h-11 items-center px-6 rounded-md bg-soil text-stone">{t.cart.toCollection}</Link>
       </div>
     );
@@ -71,7 +81,7 @@ export function CheckoutForm() {
     <form onSubmit={submit} noValidate className="mt-8 grid lg:grid-cols-[1.25fr_1fr] gap-10 items-start">
       <div className="space-y-10">
         <fieldset className="space-y-4">
-          <legend className="font-serif text-2xl font-medium mb-4">{t.checkout.details}</legend>
+          <legend className="font-display text-[1.9rem] leading-tight mb-4">{t.checkout.details}</legend>
           <Field err={errors} name="fullName" label={t.checkout.fullName} autoComplete="name" required />
           <div className="grid sm:grid-cols-2 gap-4">
             <Field err={errors} name="phone" label={t.checkout.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required />
@@ -80,7 +90,7 @@ export function CheckoutForm() {
         </fieldset>
 
         <fieldset>
-          <legend className="font-serif text-2xl font-medium mb-4">{t.checkout.delivery}</legend>
+          <legend className="font-display text-[1.9rem] leading-tight mb-4">{t.checkout.delivery}</legend>
           <div className="grid sm:grid-cols-2 gap-3">
             {(["courier", ...(settings.pickupEnabled ? ["pickup"] : [])] as ShippingMethod[]).map((opt) => (
               <label key={opt} className={`cursor-pointer rounded-md border p-4 ${method === opt ? "border-soil bg-white/50" : "border-soil/20"}`}>
@@ -104,7 +114,7 @@ export function CheckoutForm() {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="font-serif text-2xl font-medium mb-4">{t.checkout.more}</legend>
+          <legend className="font-display text-[1.9rem] leading-tight mb-4">{t.checkout.more}</legend>
           <label className="block">
             <span className="block text-[14px] mb-1.5">{t.checkout.dedication}</span>
             <textarea name="dedication" rows={2} maxLength={200} className="field-input" />
@@ -117,19 +127,43 @@ export function CheckoutForm() {
       </div>
 
       <aside className="lg:sticky lg:top-28 rounded-md bg-stone-2 p-6 ring-1 ring-soil/10">
-        <h2 className="font-serif text-2xl font-medium">{t.checkout.summary}</h2>
+        <h2 className="font-display text-[1.9rem] leading-tight">{t.checkout.summary}</h2>
         <ul className="mt-4 divide-y divide-soil/10">
           {rows.map((r) => (
             <li key={r.productId} className="py-3 flex items-center gap-3">
-              <div className="w-12 shrink-0"><Artwork product={r.product} className="w-full" /></div>
+              <button type="button" onClick={() => setZoom({ src: r.product.imageUrl, alt: r.product.name })} aria-label={locale === "en" ? `View ${r.product.name}` : `הצגת ${r.product.name} בגדול`} className="group relative w-16 shrink-0 cursor-zoom-in rounded-sm focus-visible:outline-2 focus-visible:outline-gold">
+                <Artwork product={r.product} className="w-full" />
+                <span className="absolute inset-0 grid place-items-center bg-soil/0 group-hover:bg-soil/35 transition-colors"><Expand className="w-4 h-4 text-stone opacity-0 group-hover:opacity-100 transition-opacity" /></span>
+              </button>
               <div className="flex-1">
-                <div>{t.cart.model(r.product.name)} × {r.quantity}</div>
+                <div>{t.cart.model(r.product.name)}</div>
+                <div className="mt-1 inline-flex items-center rounded-sm ring-1 ring-soil/20">
+                  <button type="button" onClick={() => setQty(r.productId, r.quantity - 1)} aria-label={locale === "en" ? "Decrease" : "הפחתה"} className="w-8 h-8 grid place-items-center hover:bg-soil/5"><Minus className="w-3.5 h-3.5" /></button>
+                  <span className="w-7 text-center tabular-nums text-[15px]">{r.quantity}</span>
+                  <button type="button" disabled={r.quantity >= (stock[r.productId] ?? 0)} onClick={() => setQty(r.productId, r.quantity + 1)} aria-label={locale === "en" ? "Increase" : "הוספה"} className="w-8 h-8 grid place-items-center hover:bg-soil/5 disabled:opacity-30"><Plus className="w-3.5 h-3.5" /></button>
+                </div>
                 {r.quantity > (stock[r.productId] ?? 0) && <div className="text-[13px] text-warn">{t.checkout.left(stock[r.productId] ?? 0)}</div>}
               </div>
               <div className="tabular-nums">{m(r.quantity * r.product.price)}</div>
             </li>
           ))}
         </ul>
+        {others.length > 0 && (
+          <div className="mt-2 pt-4 border-t border-soil/15">
+            <div className="font-display text-xl">{locale === "en" ? "Add another piece" : "להוסיף עוד יצירה"}</div>
+            <ul className="mt-2 space-y-2">
+              {others.map((p) => (
+                <li key={p.id} className="flex items-center gap-3">
+                  <button type="button" onClick={() => setZoom({ src: p.imageUrl, alt: p.name })} aria-label={locale === "en" ? `View ${p.name}` : `הצגת ${p.name} בגדול`} className="w-11 shrink-0 cursor-zoom-in rounded-sm"><Artwork product={p} className="w-full" /></button>
+                  <div className="flex-1 text-[15px]">{t.cart.model(p.name)} <span className="text-soil/60 tabular-nums">· {m(p.price)}</span></div>
+                  {(stock[p.id] ?? 0) > 0
+                    ? <button type="button" onClick={() => addHere(p.id)} className="h-8 px-3 rounded-sm ring-1 ring-soil/25 text-[14px] inline-flex items-center gap-1 hover:bg-soil hover:text-stone transition-colors"><Plus className="w-3.5 h-3.5" />{locale === "en" ? "Add" : "הוספה"}</button>
+                    : <span className="text-[13px] text-soil/50">{locale === "en" ? "Sold out" : "אזל"}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <dl className="mt-4 space-y-2 text-[15px]">
           <div className="flex justify-between"><dt>{t.checkout.items}</dt><dd className="tabular-nums">{m(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>{t.checkout.shipping}</dt><dd className="tabular-nums">{shipping === 0 ? t.checkout.free : m(shipping)}</dd></div>
@@ -149,6 +183,7 @@ export function CheckoutForm() {
         </button>
         <p className="mt-3 text-center text-[12.5px] text-furrow/70">{t.checkout.payNote}</p>
       </aside>
+      <Lightbox src={zoom?.src} alt={zoom?.alt ?? ""} open={!!zoom} onClose={() => setZoom(null)} />
     </form>
   );
 }

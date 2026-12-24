@@ -27,7 +27,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <StoreShell products={products} settings={settings} locale={locale} minimal>
         <main className="mx-auto max-w-2xl px-5 py-16 md:py-24">
           <ClearCart />
-          <h1 className="font-serif text-4xl md:text-5xl font-bold">{t.thanksGeneric}</h1>
+          <h1 className="font-display text-[2.6rem] md:text-5xl leading-tight">{t.thanksGeneric}</h1>
           <p className="mt-4 text-lg text-soil/80">{t.genericLine(settings.leadTimeDays)}</p>
           <Link href="/" className="mt-8 inline-block underline">{t.home}</Link>
         </main>
@@ -46,19 +46,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         {paid ? (
           <>
             <ClearCart />
-            <h1 className="font-serif text-4xl md:text-5xl font-bold">{t.thanks(order.customer.fullName.split(" ")[0])}</h1>
+            <h1 className="font-display text-[2.6rem] md:text-5xl leading-tight">{t.thanks(order.customer.fullName.split(" ")[0])}</h1>
             <p className="mt-4 text-lg text-soil/80">{t.paidLine(orderNo(order.number), order.customer.email)}</p>
             <p className="mt-3 text-soil/80">{t.craftLine(settings.leadTimeDays)}</p>
           </>
         ) : order.paymentStatus === "pending" ? (
           <>
             <RefreshWhilePending />
-            <h1 className="font-serif text-4xl font-bold">{t.confirming}</h1>
+            <h1 className="font-display text-[2.6rem] md:text-5xl leading-tight">{t.confirming}</h1>
             <p className="mt-4 text-soil/80">{t.confirmingSub}</p>
           </>
         ) : (
           <>
-            <h1 className="font-serif text-4xl font-bold">{t.failed}</h1>
+            <h1 className="font-display text-[2.6rem] md:text-5xl leading-tight">{t.failed}</h1>
             <p className="mt-4 text-soil/80">{t.failedSub}</p>
             <Link href="/checkout" className="mt-6 inline-flex h-11 items-center px-6 rounded-md bg-soil text-stone">{t.back}</Link>
           </>

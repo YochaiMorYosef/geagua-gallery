@@ -73,7 +73,7 @@ export function CartDrawer() {
                     <div className="w-20 shrink-0"><Artwork product={r.product} className="w-full" /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between gap-2">
-                        <div className="font-serif text-lg font-medium">{t.cart.model(r.product.name)}</div>
+                        <div className="font-display text-xl">{t.cart.model(r.product.name)}</div>
                         <button onClick={() => remove(r.productId)} aria-label={t.cart.remove(r.product.name)} className="text-parchment/45 hover:text-warn"><Trash2 size={17} /></button>
                       </div>
                       <div className="text-[13px] text-parchment/50">{r.product.dimensions}</div>
