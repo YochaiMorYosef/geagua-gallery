@@ -15,7 +15,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   return (
     <StoreShell products={products} settings={settings} locale={locale} minimal>
       <main className="mx-auto max-w-6xl px-5 pt-14 pb-10 md:pt-20 md:pb-14">
-        <h1 className="font-display text-[2.6rem] md:text-5xl leading-tight">{t.checkout.title}</h1>
+        <h1 className="text-[2.2rem] md:text-[2.6rem] font-semibold leading-tight">{t.checkout.title}</h1>
         {cancelled && <p className="mt-4 rounded-md bg-warn/10 text-warn px-4 py-3 text-[15px]">{t.checkout.cancelled}</p>}
         <CheckoutForm />
       </main>
