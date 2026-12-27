@@ -1,11 +1,11 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { Landmark, Type, X } from "lucide-react";
+import { BookOpen, Landmark, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  B2B_COOKIE, BODY_COOKIE, BODY_FONTS, FONTS, FONT_COOKIE, THEME_COOKIE,
-  type B2BLayout, type BodyFontId, type Concept, type FontId, type Version,
+  B2B_COOKIE, FONTS, FONT_COOKIE, THEME_COOKIE, VERSE_COOKIE, VERSE_FONTS,
+  type B2BLayout, type Concept, type FontId, type VerseFontId, type Version,
 } from "@/lib/theme";
 import { useT } from "@/lib/i18n/client";
 
@@ -16,25 +16,25 @@ const CONCEPTS: { id: Concept; he: string; en: string; sub: string; subEn: strin
 ];
 
 /** Saves the choice and applies it to the page at once (module-level so React's lint rules are happy). */
-function apply(cookie: string, value: string, attr?: "font" | "body" | "theme") {
+function apply(cookie: string, value: string, attr?: "font" | "verse" | "theme") {
   document.cookie = `${cookie}=${value}; path=/; max-age=31536000; samesite=lax`;
   if (attr) document.documentElement.dataset[attr] = value;
 }
 
-type Panel = "font" | "concept" | null;
+type Panel = "font" | "verse" | "concept" | null;
 
 
 /**
  * Review controls for the client, bottom corner of the site:
  * before/after switch, heading & body font picker, and (in "before") the three concepts.
  */
-export function ReviewDock({ version, b2b, concept, font, body }: { version: Version; b2b: B2BLayout; concept: Concept; font: FontId; body: BodyFontId }) {
+export function ReviewDock({ version, b2b, concept, font, verse }: { version: Version; b2b: B2BLayout; concept: Concept; font: FontId; verse: VerseFontId }) {
   const { locale } = useT();
   const en = locale === "en";
   const router = useRouter();
   const [panel, setPanel] = useState<Panel>(null);
   const [f, setF] = useState<FontId>(font);
-  const [b, setB] = useState<BodyFontId>(body);
+  const [v, setV] = useState<VerseFontId>(verse);
   const [c, setC] = useState<Concept>(concept);
   const root = useRef<HTMLDivElement>(null);
   // floating buttons step aside while the visitor is filling in a form (see .form-focus in globals.css)
@@ -58,7 +58,7 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
   }, [panel]);
 
   const pickFont = (id: FontId) => { setF(id); apply(FONT_COOKIE, id, "font"); };
-  const pickBody = (id: BodyFontId) => { setB(id); apply(BODY_COOKIE, id, "body"); };
+  const pickVerse = (id: VerseFontId) => { setV(id); apply(VERSE_COOKIE, id, "verse"); };
   // corporate-orders layout: flips between the two versions and jumps to that part of the page
   const flipB2B = () => {
     apply(B2B_COOKIE, b2b === "simple" ? "seals" : "simple");
@@ -81,30 +81,33 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
             transition={{ duration: 0.18 }}
             className="absolute bottom-[calc(100%+10px)] start-0 w-[min(20rem,calc(100vw-1.5rem))] max-h-[min(70vh,34rem)] overflow-y-auto rounded-2xl bg-white text-[#1d2633] shadow-[0_20px_50px_-12px_rgba(0,0,0,.45)] ring-1 ring-black/5 p-2"
             role="dialog"
-            aria-label={panel === "font" ? (en ? "Choose fonts" : "בחירת גופן") : (en ? "Choose a design concept" : "בחירת קונספט")}
+            aria-label={panel === "font" ? (en ? "Headings font" : "גופן לכותרות") : panel === "verse" ? (en ? "Verses font" : "גופן לפסוקים") : (en ? "Choose a design concept" : "בחירת קונספט")}
           >
             {panel === "font" ? (
               <>
-                <div className="px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685]">{en ? "Headings font" : "גופן לכותרות"}</div>
+                <div className="px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685]">{en ? "Headings and the name by the logo" : "גופן לכותרות ולשם שליד הלוגו"}</div>
                 {FONTS.map((o) => (
                   <button key={o.id} onClick={() => pickFont(o.id)} aria-pressed={f === o.id}
                     className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-start transition-colors ${f === o.id ? "bg-[#f3efe7]" : "hover:bg-[#f6f6f6]"}`}>
                     <span>
-                      <span className="block text-[1.45rem] leading-tight" style={{ fontFamily: `"${o.family}", serif` }}>גלריית געגוע</span>
+                      <span className="block text-[1.5rem] leading-tight" style={{ fontFamily: `"${o.family}", serif`, fontWeight: o.weight }}>גלריית געגוע</span>
                       <span className="block text-[11.5px] text-[#6b7685]">{en ? o.en : o.he}</span>
                     </span>
                     {f === o.id && <span className="w-2 h-2 rounded-full bg-[#e0782f]" />}
                   </button>
                 ))}
-                <div className="mt-2 px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685] border-t border-black/5">{en ? "Body text font" : "גופן לטקסט"}</div>
-                {BODY_FONTS.map((o) => (
-                  <button key={o.id} onClick={() => pickBody(o.id)} aria-pressed={b === o.id}
-                    className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-start transition-colors ${b === o.id ? "bg-[#f3efe7]" : "hover:bg-[#f6f6f6]"}`}>
+              </>
+            ) : panel === "verse" ? (
+              <>
+                <div className="px-3 pt-2 pb-1.5 text-[12.5px] text-[#6b7685]">{en ? "Verses on the works" : "גופן לפסוקים"}</div>
+                {VERSE_FONTS.map((o) => (
+                  <button key={o.id} onClick={() => pickVerse(o.id)} aria-pressed={v === o.id}
+                    className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-start transition-colors ${v === o.id ? "bg-[#f3efe7]" : "hover:bg-[#f6f6f6]"}`}>
                     <span>
-                      <span className="block text-[15px]" style={{ fontFamily: `"${o.family}", sans-serif` }}>פיסת אדמת ארץ ישראל אצלכם על הקיר</span>
+                      <span dir="rtl" className="block text-[1.3rem] leading-snug" style={{ fontFamily: `"${o.family}", serif`, fontWeight: o.weight }}>וְכָל דָּבָר יֵשׁ לוֹ לֵב</span>
                       <span className="block text-[11.5px] text-[#6b7685]">{en ? o.en : o.he}</span>
                     </span>
-                    {b === o.id && <span className="w-2 h-2 shrink-0 rounded-full bg-[#e0782f]" />}
+                    {v === o.id && <span className="w-2 h-2 shrink-0 rounded-full bg-[#e0782f]" />}
                   </button>
                 ))}
               </>
@@ -134,7 +137,11 @@ export function ReviewDock({ version, b2b, concept, font, body }: { version: Ver
       <div className="flex flex-wrap-reverse items-center gap-2 max-w-[calc(100vw-6.5rem)] md:max-w-none">
         <button onClick={() => setPanel(panel === "font" ? null : "font")} aria-expanded={panel === "font"} className={pill}>
           {panel === "font" ? <X size={15} /> : <Type size={15} />}
-          {en ? "Font" : "גופן"}
+          {en ? "Headings font" : "גופן כותרות"}
+        </button>
+        <button onClick={() => setPanel(panel === "verse" ? null : "verse")} aria-expanded={panel === "verse"} className={pill}>
+          {panel === "verse" ? <X size={15} /> : <BookOpen size={15} />}
+          {en ? "Verses font" : "גופן פסוקים"}
         </button>
         {version === "after" && (
           <button onClick={flipB2B} className={pill} title={en ? "Switch the corporate-orders layout" : "החלפת תצוגת הרכישה המוסדית"}>

@@ -16,6 +16,9 @@ export function useSetLocale() {
     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = l;
     document.documentElement.dir = dirOf(l);
-    router.refresh();
+    // on the /en or /he links the address itself sets the language, so step off it
+    const m = window.location.pathname.match(/^\/(en|he)(\/.*)?$/);
+    if (m) router.replace((m[2] || "/") + window.location.search + window.location.hash);
+    else router.refresh();
   };
 }

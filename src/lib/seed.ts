@@ -88,7 +88,7 @@ export const defaultSettings = (): Settings => ({
   pickupLabel: "איסוף עצמי ממושב שובה (בתיאום)",
   leadTimeDays: 21,
   reservationMinutes: 30,
-  whatsappNumber: "972500000000",
+  whatsappNumber: "972585398161",
   contactEmail: "hello@example.com",
   announcement: "השקה ראשונה במהדורה ממוספרת • מחירי השקה בהזמנה מוקדמת",
 });

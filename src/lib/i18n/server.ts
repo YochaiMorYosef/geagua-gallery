@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { LOCALE_COOKIE, isLocale, type Locale } from "./dict";
 
 import {
-  B2B_COOKIE, BODY_COOKIE, FONT_COOKIE, THEME_COOKIE,
-  isB2BLayout, isBodyFont, isConcept, isFont,
-  type B2BLayout, type BodyFontId, type Concept, type FontId, type Version,
+  B2B_COOKIE, BODY_COOKIE, FONT_COOKIE, THEME_COOKIE, VERSE_COOKIE,
+  isB2BLayout, isBodyFont, isConcept, isFont, isVerseFont,
+  type B2BLayout, type BodyFontId, type Concept, type FontId, type VerseFontId, type Version,
 } from "../theme";
 
 export async function getConcept(): Promise<Concept> {
@@ -18,11 +18,12 @@ export async function getVersion(): Promise<Version> {
   return "after";
 }
 
-export async function getFonts(): Promise<{ display: FontId; body: BodyFontId }> {
+export async function getFonts(): Promise<{ display: FontId; body: BodyFontId; verse: VerseFontId }> {
   const c = await cookies();
   const d = c.get(FONT_COOKIE)?.value;
   const b = c.get(BODY_COOKIE)?.value;
-  return { display: isFont(d) ? d : "classic", body: isBodyFont(b) ? b : "heebo" };
+  const v = c.get(VERSE_COOKIE)?.value;
+  return { display: isFont(d) ? d : "classic", body: isBodyFont(b) ? b : "heebo", verse: isVerseFont(v) ? v : "frank" };
 }
 
 

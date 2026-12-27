@@ -7,7 +7,7 @@ const he = {
   nav: { collection: "הקולקציה", story: "הסיפור", b2b: "לארגונים", faq: "שאלות", cart: "הסל שלי", cartAria: (n: number) => `סל הקניות, ${n} פריטים`, lang: "שפה" },
   hero: {
     eyebrow: "מהדורה ראשונה ממוספרת • בעבודת יד",
-    lines: ["פיסת אדמת", "ארץ ישראל", "אצלכם על הקיר"],
+    lines: ["פיסת געגוע", "לארץ ישראל", "אצלכם על הקיר"],
     sub: "פסוקי נחמה, אמונה וגעגוע, ולצדם מבחנת חול אמיתי שנאסף ביד מהר הבית וירושלים, מגוש קטיף ומכפר עזה.",
     cta: "לבחירת יצירה",
     cta2: "מתנות הוקרה לארגונים",
@@ -124,7 +124,7 @@ const en: Dict = {
   nav: { collection: "Collection", story: "Our story", b2b: "Corporate gifts", faq: "FAQ", cart: "My cart", cartAria: (n) => `Shopping cart, ${n} items`, lang: "Language" },
   hero: {
     eyebrow: "First numbered edition • Handmade",
-    lines: ["A piece of the", "Land of Israel", "on your wall"],
+    lines: ["A piece of longing", "for the Land of Israel", "on your wall"],
     sub: "Verses of comfort, faith and longing, beside a vial of real sand gathered by hand from the Temple Mount and Jerusalem, Gush Katif and Kfar Aza.",
     cta: "Choose an artwork",
     cta2: "Gifts for organizations",

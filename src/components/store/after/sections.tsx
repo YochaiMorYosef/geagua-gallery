@@ -1,6 +1,7 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronDown, Expand, Mail, Minus, Plus } from "lucide-react";
+import { ChevronDown, Expand, Mail, MapPin, Minus, Phone, Plus } from "lucide-react";
+import { BUSINESS, hasRealEmail } from "@/lib/business";
 import { useEffect, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { money } from "@/lib/format";
@@ -441,7 +442,7 @@ export function FaqBlock({ settings, r2 = false }: { settings: Settings; r2?: bo
 /* ---------- contact ---------- */
 export function ContactBlock({ settings, r2 = false }: { settings: Settings; r2?: boolean }) {
   const a = useAfter();
-  const { t } = useT();
+  const { t, locale } = useT();
   return (
     <div id="contact" className={`scroll-mt-24 mx-auto max-w-3xl px-6 text-center text-parchment ${r2 ? "py-14 md:py-20" : "py-24 md:py-32"}`}>
       <Reveal>
@@ -456,10 +457,25 @@ export function ContactBlock({ settings, r2 = false }: { settings: Settings; r2?
             <WhatsAppIcon size={20} />
             {a.contact.whatsapp}
           </a>
-          <a href={`mailto:${settings.contactEmail}`} className="btn-ghost inline-flex items-center gap-2 h-13 px-7 rounded-sm font-medium bg-night/60">
-            <Mail size={18} /> {a.contact.form}
-          </a>
+          {hasRealEmail(settings.contactEmail) && (
+            <a href={`mailto:${settings.contactEmail}`} className="btn-ghost inline-flex items-center gap-2 h-13 px-7 rounded-sm font-medium bg-night/60">
+              <Mail size={18} /> {a.contact.form}
+            </a>
+          )}
         </div>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[15.5px] text-parchment/80">
+          {BUSINESS.phones.map((ph) => (
+            <a key={ph.tel} href={`tel:${ph.tel}`} className="inline-flex items-center gap-2 hover:text-gold-2">
+              <Phone size={16} className="text-gold-2" />
+              <span>{locale === "en" ? ph.en : ph.he}</span>
+              <span dir="ltr" className="tabular-nums">{ph.display}</span>
+            </a>
+          ))}
+        </div>
+        <p className="mt-2 inline-flex items-center gap-2 text-[15px] text-parchment/70">
+          <MapPin size={16} className="text-gold-2" />
+          {locale === "en" ? BUSINESS.address.en : BUSINESS.address.he}
+        </p>
       </Reveal>
     </div>
   );

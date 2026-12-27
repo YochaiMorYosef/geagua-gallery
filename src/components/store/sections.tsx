@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Settings } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
+import { BUSINESS, hasRealEmail } from "@/lib/business";
 
 export function Footer({ settings }: { settings: Settings }) {
   const { t, locale } = useT();
@@ -14,10 +15,16 @@ export function Footer({ settings }: { settings: Settings }) {
         <div>
           <div className="font-display text-3xl gold-text">{locale === "en" ? "Gaagua Gallery" : "גלריית געגוע"}</div>
           <div className="mt-2 leading-6 max-w-[34ch] md:max-w-none">{t.footer.rights}</div>
+          <div className="mt-2 leading-6 flex flex-wrap justify-center md:justify-start gap-x-3">
+            <span>{locale === "en" ? BUSINESS.address.en : BUSINESS.address.he}</span>
+            {BUSINESS.phones.map((ph) => (
+              <a key={ph.tel} href={`tel:${ph.tel}`} className="hover:text-gold-2 whitespace-nowrap tabular-nums" dir="ltr">{ph.display}</a>
+            ))}
+          </div>
         </div>
         <nav className="flex flex-col items-center gap-1 md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-2">
           <a href={`https://wa.me/${settings.whatsappNumber}`} className={link}>{t.footer.whatsapp}</a>
-          <a href={`mailto:${settings.contactEmail}`} className={link} dir="ltr">{settings.contactEmail}</a>
+          {hasRealEmail(settings.contactEmail) && <a href={`mailto:${settings.contactEmail}`} className={link} dir="ltr">{settings.contactEmail}</a>}
           <Link href="/terms" className={link}>{t.footer.terms}</Link>
           <Link href="/accessibility" className={link}>{t.footer.a11y}</Link>
         </nav>

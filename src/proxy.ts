@@ -2,6 +2,29 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const SESSION_COOKIE = "gg_admin";
+const LANG_COOKIE = "gg_lang";
+const YEAR = 60 * 60 * 24 * 365;
+
+/**
+ * First visit only (no saved choice): English when the browser asks for no Hebrew and the visitor
+ * is outside Israel, so an Israeli with an English-language browser still gets Hebrew.
+ */
+function guessLocale(req: NextRequest): "he" | "en" {
+  const langs = (req.headers.get("accept-language") || "").toLowerCase();
+  const country = (req.headers.get("x-vercel-ip-country") || "").toUpperCase();
+  if (!langs || /(^|,)\s*(he|iw)\b/.test(langs) || country === "IL") return "he";
+  return "en";
+}
+
+/** Serve `path` with the request cookie set to `locale`, and remember it for later visits. */
+function withLocale(req: NextRequest, url: URL, locale: "he" | "en", rewrite: boolean) {
+  const headers = new Headers(req.headers);
+  const others = (req.headers.get("cookie") || "").split(/;\s*/).filter((c) => c && !c.startsWith(`${LANG_COOKIE}=`));
+  headers.set("cookie", [...others, `${LANG_COOKIE}=${locale}`].join("; "));
+  const res = rewrite ? NextResponse.rewrite(url, { request: { headers } }) : NextResponse.next({ request: { headers } });
+  res.cookies.set(LANG_COOKIE, locale, { path: "/", maxAge: YEAR, sameSite: "lax" });
+  return res;
+}
 
 /** The site's home is gaagua-gallery.26automation.com; earlier addresses forward there (path and query kept). */
 const MAIN_HOST = "gaagua-gallery.26automation.com";
@@ -52,6 +75,17 @@ export async function proxy(req: NextRequest) {
   if (path !== url.pathname) {
     url.pathname = path;
     return NextResponse.rewrite(url);
+  }
+
+  // Store pages: a permanent English link (/en, /en/...) for sending abroad, /he for Hebrew,
+  // and a first-visit guess from the browser language.
+  if (!path.startsWith("/admin") && !path.startsWith("/api")) {
+    const m = path.match(/^\/(en|he)(\/.*)?$/);
+    if (m) {
+      url.pathname = m[2] || "/";
+      return withLocale(req, url, m[1] as "he" | "en", true);
+    }
+    if (!req.cookies.get(LANG_COOKIE)) return withLocale(req, url, guessLocale(req), false);
   }
   return NextResponse.next();
 }

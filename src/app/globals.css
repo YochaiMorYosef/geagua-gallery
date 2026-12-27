@@ -200,17 +200,21 @@ body {
 [data-theme="light"] .art-shadow, [data-theme="stone"] .art-shadow { filter: drop-shadow(0 28px 36px rgba(60,40,20,.35)); }
 [data-theme="light"] .floor-shadow, [data-theme="stone"] .floor-shadow { background: rgba(60,40,20,.25); }
 
-/* ---------- font picker (review mode) ----------
-   html[data-font] beats [data-theme] so the picked heading font wins over a concept's own. */
-html[data-font="frank"] { --font-display: "Frank Ruhl Libre", serif; }
-html[data-font="noto"] { --font-display: "Noto Serif Hebrew Variable", "Frank Ruhl Libre", serif; }
-html[data-font="david"] { --font-display: "David Libre", "Frank Ruhl Libre", serif; }
-html[data-font="bona"] { --font-display: "Bona Nova", "Frank Ruhl Libre", serif; }
-html[data-font="miriam"] { --font-display: "Miriam Libre", "Heebo Variable", sans-serif; }
-html[data-font="suez"] { --font-display: "Suez One", "Frank Ruhl Libre", serif; }
-html[data-font="secular"] { --font-display: "Secular One", "Heebo Variable", sans-serif; }
-html[data-font="karantina"] { --font-display: "Karantina", "Heebo Variable", sans-serif; }
-html[data-font="amatic"] { --font-display: "Amatic SC", "Heebo Variable", sans-serif; }
+/* ---------- font pickers ----------
+   html[data-font] beats [data-theme] so the picked heading font wins over a concept's own.
+   Open-licence stand-ins: headings ~ FB Tako, verses ~ FB Livorna. */
+html[data-font="classic"] { --font-display: "Bellefair", "Frank Ruhl Libre", serif; --display-weight: 400; }
+html[data-font="frank"] { --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif; --display-weight: 350; }
+html[data-font="bona"] { --font-display: "Bona Nova", "Frank Ruhl Libre", serif; --display-weight: 400; }
+html[data-font="david"] { --font-display: "David Libre", "Frank Ruhl Libre", serif; --display-weight: 400; }
+html[data-font="noto"] { --font-display: "Noto Serif Hebrew Variable", "Frank Ruhl Libre", serif; --display-weight: 300; }
+.font-display { font-weight: var(--display-weight, 400); }
+html[data-verse="frank"] { --font-verse: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif; --verse-weight: 800; }
+html[data-verse="david"] { --font-verse: "David Libre", "Frank Ruhl Libre", serif; --verse-weight: 700; }
+html[data-verse="noto"] { --font-verse: "Noto Serif Hebrew Variable", "Frank Ruhl Libre", serif; --verse-weight: 700; }
+html[data-verse="bona"] { --font-verse: "Bona Nova", "Frank Ruhl Libre", serif; --verse-weight: 700; }
+html[data-verse="suez"] { --font-verse: "Suez One", "Frank Ruhl Libre", serif; --verse-weight: 400; }
+.verse { font-family: var(--font-verse, var(--font-serif)); font-weight: var(--verse-weight, 400); }
 html[data-body="assistant"] { --font-sans: "Assistant Variable", "Heebo Variable", system-ui, sans-serif; }
 html[data-body="rubik"] { --font-sans: "Rubik Variable", "Heebo Variable", system-ui, sans-serif; }
 
@@ -261,14 +265,4 @@ html[data-body="rubik"] { --font-sans: "Rubik Variable", "Heebo Variable", syste
 }
 @media (prefers-reduced-motion: reduce) { .sand-drift, .sand-wind, .sand-grains { animation: none; } .sand-wind { display: none; } }
 
-/* ---------- round 2 (/changes-round2) ---------- */
-@font-face { font-family: "FB Tako"; src: url("/fonts/fb-tako-regular.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "FB Livorna"; src: url("/fonts/fb-livorna-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "FB Livorna"; src: url("/fonts/fb-livorna-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-/* Headings (and the name beside the logo) in FB Tako, quoted verses in FB Livorna – Avishai's files,
-   converted to woff2 in /public/fonts. */
-.r2 {
-  --font-display: "FB Tako", "FbTako", "Bellefair", "Frank Ruhl Libre", serif;
-  --font-verse: "FB Livorna", "FbLivorna", "Frank Ruhl Libre", serif;
-}
-.r2 .verse { font-family: var(--font-verse); }
+

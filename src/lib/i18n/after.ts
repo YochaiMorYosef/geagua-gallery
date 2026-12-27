@@ -14,7 +14,7 @@ const he = {
   ],
   brand: "גלריית געגוע",
   hero: {
-    title: "פיסת אדמת ארץ ישראל אצלכם על הקיר",
+    title: "פיסת געגוע לארץ ישראל אצלכם על הקיר",
     paras: [
       "קולקציית יצירות אמנות המשלבת בין פסוקי נחמה, אמונה וגעגוע לבין מבחנת חול אמיתי שנאסף מהר הבית וירושלים, מגוש קטיף ומכפר עזה.",
       "מזכרת חיה המעוררת זיכרון ותקווה בכל מבט – לבית, למשרד, וכמתנת הוקרה בעלת משמעות עמוקה.",
@@ -88,7 +88,7 @@ const en: AfterDict = {
   ],
   brand: "Gaagua Gallery",
   hero: {
-    title: "A piece of the Land of Israel on your wall",
+    title: "A piece of longing for the Land of Israel on your wall",
     paras: [
       "A collection of artworks pairing verses of comfort, faith and longing with a vial of real sand gathered from the Temple Mount and Jerusalem, Gush Katif and Kfar Aza.",
       "A living keepsake that stirs memory and hope at every glance – for the home, the office, and as a gift of appreciation with deep meaning.",
