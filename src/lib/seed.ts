@@ -89,6 +89,6 @@ export const defaultSettings = (): Settings => ({
   leadTimeDays: 21,
   reservationMinutes: 30,
   whatsappNumber: "972585398161",
-  contactEmail: "hello@example.com",
+  contactEmail: "gaagua.gallery@gmail.com",
   announcement: "השקה ראשונה במהדורה ממוספרת • מחירי השקה בהזמנה מוקדמת",
 });
