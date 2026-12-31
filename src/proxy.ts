@@ -26,10 +26,6 @@ function withLocale(req: NextRequest, url: URL, locale: "he" | "en", rewrite: bo
   return res;
 }
 
-/** The site's home is www.gaagua-gallery.com; earlier addresses forward there (path and query kept). */
-const MAIN_HOST = "www.gaagua-gallery.com";
-const OLD_HOSTS = new Set(["gaagua-gallery.26automation.com", "geagua.26automation.com", "gaagua.26automation.com"]);
-
 async function isAuthed(req: NextRequest) {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   const secret = process.env.SESSION_SECRET || (process.env.NODE_ENV === "production" ? "" : "dev-only-secret-change-me-please-32chars");
@@ -43,7 +39,6 @@ async function isAuthed(req: NextRequest) {
 }
 
 /**
- * - old 26automation addresses → 308 to www.gaagua-gallery.com
  * - admin.<domain>/...  → served from /admin/...
  * - if ADMIN_HOST is set, /admin on the public host redirects to the admin host
  * - every /admin page except /admin/login requires a valid session
@@ -52,10 +47,6 @@ export async function proxy(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase();
   const url = req.nextUrl.clone();
 
-  // API calls (payment webhooks, checkout) keep working on any address; pages move to the main one
-  if (OLD_HOSTS.has(host) && !url.pathname.startsWith("/api")) {
-    return NextResponse.redirect(`https://${MAIN_HOST}${url.pathname}${url.search}`, 308);
-  }
   const onAdminHost = host.startsWith("admin.");
   const adminHost = process.env.ADMIN_HOST?.toLowerCase();
 
