@@ -26,9 +26,9 @@ function withLocale(req: NextRequest, url: URL, locale: "he" | "en", rewrite: bo
   return res;
 }
 
-/** The site's home is gaagua-gallery.26automation.com; earlier addresses forward there (path and query kept). */
-const MAIN_HOST = "gaagua-gallery.26automation.com";
-const OLD_HOSTS = new Set(["geagua.26automation.com", "gaagua.26automation.com"]);
+/** The site's home is www.gaagua-gallery.com; earlier addresses forward there (path and query kept). */
+const MAIN_HOST = "www.gaagua-gallery.com";
+const OLD_HOSTS = new Set(["gaagua-gallery.26automation.com", "geagua.26automation.com", "gaagua.26automation.com"]);
 
 async function isAuthed(req: NextRequest) {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
@@ -43,7 +43,7 @@ async function isAuthed(req: NextRequest) {
 }
 
 /**
- * - old addresses (geagua / gaagua) → 308 to gaagua-gallery.26automation.com
+ * - old 26automation addresses → 308 to www.gaagua-gallery.com
  * - admin.<domain>/...  → served from /admin/...
  * - if ADMIN_HOST is set, /admin on the public host redirects to the admin host
  * - every /admin page except /admin/login requires a valid session
